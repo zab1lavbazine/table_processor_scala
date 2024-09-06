@@ -1,0 +1,12 @@
+package CellEntity
+
+abstract class CellEntity(private val entityType: CellEntityType) {
+  def getEntityType : CellEntityType = entityType
+  def toString : String
+
+  def add(other: CellEntity): CellEntity
+  def subtract(other: CellEntity): CellEntity
+  def multiply(other: CellEntity): CellEntity
+  def divide(other: CellEntity): CellEntity
+
+}

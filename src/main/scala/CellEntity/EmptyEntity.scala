@@ -1,0 +1,21 @@
+package CellEntity
+
+class EmptyEntity extends CellEntity (Emp){
+  override def toString: String = "EMPTY"
+
+  override def add(other: CellEntity): CellEntity = other match {
+    case number : NumberEntity => number
+    case text : TextEntity => text
+    case _: EmptyEntity => this
+    case _ => throw new IllegalArgumentException(s"Invalid type for addition with ${this.getEntityType.toString}")
+  }
+
+  override def subtract(other: CellEntity): CellEntity =
+    throw new UnsupportedOperationException(s"Subtraction is not supported for ${this.getEntityType.toString}")
+
+  override def multiply(other: CellEntity): CellEntity =
+    throw new UnsupportedOperationException(s"Multiplication is not supported for ${this.getEntityType.toString}")
+
+  override def divide(other: CellEntity): CellEntity =
+    throw new UnsupportedOperationException(s"Divide is not supported for ${this.getEntityType.toString}")
+}
