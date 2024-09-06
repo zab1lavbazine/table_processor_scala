@@ -1,0 +1,39 @@
+# Binaries
+*.class
+*.log
+*.lock
+*.jar
+*.war
+*.ear
+*.exe
+*.dll
+*.so
+*.dylib
+*.bin
+*.o
+*.a
+*.pyc
+*.pyo
+*.pyd
+*.tmp
+
+# SBT specific
+target/
+project/target/
+project/project/
+lib_managed/
+src_managed/
+.cache/
+
+# Idea specific
+.idea/
+*.iml
+
+# VS Code specific
+.vscode/
+
+# Eclipse specific
+*.jar
+.settings/
+target/
+
