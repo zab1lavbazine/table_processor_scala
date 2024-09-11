@@ -72,12 +72,11 @@ object FormulaParser {
   if (ch == '-') {
     i += 1 // Move to the next character
     val (factorNode, newIndex) = parseFactor(formula, i, length) // Parse the next factor
-    val negationNode = new PNode(value = "-", _left_node = factorNode) // Create a negation node
+    val negationNode = new PNode(value = "-", _right_node = factorNode) // Create a negation node
     return (negationNode, newIndex)
   }
 
     if (ch.isDigit || ch == '.') {
-      println("parseNumberToken")
       return parseNumberToken(formula, i, length)
     } else if (ch == '"') {
       return parseStringToken(formula, i, length)

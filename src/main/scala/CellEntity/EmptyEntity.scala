@@ -10,8 +10,10 @@ class EmptyEntity extends CellEntity (Emp){
     case _ => throw new IllegalArgumentException(s"Invalid type for addition with ${this.getEntityType.toString}")
   }
 
-  override def subtract(other: CellEntity): CellEntity =
+  override def subtract(other: CellEntity): CellEntity = other match {
+    case number : NumberEntity => new NumberEntity(-1 * number.getContent)
     throw new UnsupportedOperationException(s"Subtraction is not supported for ${this.getEntityType.toString}")
+  }
 
   override def multiply(other: CellEntity): CellEntity =
     throw new UnsupportedOperationException(s"Multiplication is not supported for ${this.getEntityType.toString}")

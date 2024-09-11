@@ -24,43 +24,30 @@ object Evaluator {
   def evaluateLeafNode(node: PNode): Cell = {
     if (node.value == null) {
       throw new IllegalArgumentException("Null value encountered in leaf node.")
-    }
+    } 
 
-    val value = node.value.trim
-
-    // Handle unary minus by checking if the value starts with '-'
-    if (value.startsWith("-")) {
-      val positiveValue = value.stripPrefix("-")
-      val positiveCell = evaluateLeafNode(new PNode(new NumberEntity(positiveValue.toDouble)))
-      return new Cell(new NumberEntity(-positiveCell.entity.asInstanceOf[NumberEntity].value))
-    }
-    
     // Check if it's a number
-    if (isDigit(value)) {
-      return new Cell(new NumberEntity(value.toDouble))
+    if (checkIfNumber(node.value)) {
+      return new Cell(new NumberEntity(node.value.toDouble))
     }
 
     // Check if it's text
-    if (isText(value)) {
-      return new Cell(new TextEntity(value.stripPrefix("\"").stripSuffix("\"")))
+    if (isText(node.value)) {
+      return new Cell(new TextEntity(node.value.stripPrefix("\"").stripSuffix("\"")))
     }
 
     // If it's neither a number nor text, throw an exception
-    throw new IllegalArgumentException(s"Invalid token encountered: $value")
+    throw new IllegalArgumentException(s"Invalid token encountered: $node.value")
   }
 
   private def isText(value: String): Boolean = {
     value.startsWith("\"") && value.endsWith("\"")
   }
 
-  private def isDigit(value: String): Boolean = {
-    try {
-      value.toDouble
-      true
-    } catch {
-      case _: NumberFormatException => false
-    }
+  private def checkIfNumber(value: String): Boolean = {
+    value.forall(c => c.isDigit || c == '.')
   }
+
 
   def evaluateOperation(operation: String, left: Cell, right: Cell): Cell = {
     (operation) match {
