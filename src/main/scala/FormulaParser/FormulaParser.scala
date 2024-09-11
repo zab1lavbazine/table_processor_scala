@@ -1,9 +1,7 @@
 package FormulaParser
 
-
 object FormulaParser {
 
-  // Helper function to remove spaces but keep them inside quotes
   private def removeSpaces(formula: String): String = {
     val result = new StringBuilder
     var insideString = false
@@ -19,83 +17,100 @@ object FormulaParser {
   }
 
   private def isOperator(sym: Char): Boolean = sym match {
-    case '*' | '+' | '-' | '/' => true  // Matches any of the operators
-    case _ => false  // For any other character, return false
+    case '*' | '+' | '-' | '/' => true
+    case _ => false
   }
 
-  // Build the parse tree by removing spaces and recursively parsing the expression
+  // Build the parse tree
   def buildParseTree(formula: String): PNode = {
     val cleanedFormula = removeSpaces(formula)
-    val length = cleanedFormula.length
-    var index = 0 // Make index a mutable variable
-    parseExpression(cleanedFormula, index, length)
+    println("Parsing formula " + cleanedFormula)
+    val (node, _) = parseExpression(cleanedFormula, 0, cleanedFormula.length)
+    node
   }
 
-  private def parseExpression(formula: String, index: Int, length: Int): PNode = {
+  // Parse an expression: handles + and -
+  private def parseExpression(formula: String, index: Int, length: Int): (PNode, Int) = {
     var i = index
-    var left = parseTerm(formula, i, length)
+    var (left, newIndex) = parseTerm(formula, i, length)
+    i = newIndex
 
     while (i < length && (formula(i) == '+' || formula(i) == '-')) {
       val op = formula(i).toString
       i += 1
-      val right = parseTerm(formula, i, length)
+      val (right, nextIndex) = parseTerm(formula, i, length)
+      i = nextIndex
       left = new PNode(right, left, op)
     }
 
-    left
+    (left, i)
   }
 
-  private def parseTerm(formula: String, index: Int, length: Int): PNode = {
+  // Parse a term: handles * and /
+  private def parseTerm(formula: String, index: Int, length: Int): (PNode, Int) = {
     var i = index
-    var left = parseFactor(formula, i, length)
+    var (left, newIndex) = parseFactor(formula, i, length)
+    i = newIndex
 
     while (i < length && (formula(i) == '*' || formula(i) == '/')) {
       val op = formula(i).toString
       i += 1
-      val right = parseFactor(formula, i, length)
+      val (right, nextIndex) = parseFactor(formula, i, length)
+      i = nextIndex
       left = new PNode(right, left, op)
     }
 
-    left
+    (left, i)
   }
 
-  private def parseFactor(formula: String, index: Int, length: Int): PNode = {
+  // Parse a factor: handles numbers, strings, and parentheses
+  private def parseFactor(formula: String, index: Int, length: Int): (PNode, Int) = {
     var i = index
     val ch = formula(i)
 
+  // Check for unary minus
+  if (ch == '-') {
+    i += 1 // Move to the next character
+    val (factorNode, newIndex) = parseFactor(formula, i, length) // Parse the next factor
+    val negationNode = new PNode(value = "-", _left_node = factorNode) // Create a negation node
+    return (negationNode, newIndex)
+  }
+
     if (ch.isDigit || ch == '.') {
-      parseNumberToken(formula, i, length)
+      println("parseNumberToken")
+      return parseNumberToken(formula, i, length)
     } else if (ch == '"') {
-      parseStringToken(formula, i, length)
+      return parseStringToken(formula, i, length)
     } else if (ch == '(') {
-      parseSubexpression(formula, i, length)
+      return parseSubexpression(formula, i, length)
     } else {
       throw new IllegalArgumentException(s"Unexpected character in formula: $ch")
     }
   }
 
-  private def parseNumberToken(formula: String, index: Int, length: Int): PNode = {
+  private def parseNumberToken(formula: String, index: Int, length: Int): (PNode, Int) = {
     var i = index
     while (i < length && (formula(i).isDigit || formula(i) == '.')) {
       i += 1
     }
     val number = formula.substring(index, i)
-    new PNode(value = number)
+    (new PNode(value = number), i)
   }
 
-  private def parseStringToken(formula: String, index: Int, length: Int): PNode = {
+  private def parseStringToken(formula: String, index: Int, length: Int): (PNode, Int) = {
     var i = index + 1 // Skip the initial "
     while (i < length && formula(i) != '"') {
       i += 1
     }
     val stringToken = formula.substring(index, i + 1) // Capture the entire string, including quotes
     i += 1 // Skip closing "
-    new PNode(value = stringToken)
+    (new PNode(value = stringToken), i)
   }
 
-  private def parseSubexpression(formula: String, index: Int, length: Int): PNode = {
+  private def parseSubexpression(formula: String, index: Int, length: Int): (PNode, Int) = {
     var i = index + 1 // Skip opening '('
-    val expression = parseExpression(formula, i, length)
+    val (expression, newIndex) = parseExpression(formula, i, length)
+    i = newIndex
 
     if (i < length && formula(i) == ')') {
       i += 1 // Skip closing ')'
@@ -103,6 +118,6 @@ object FormulaParser {
       throw new IllegalArgumentException("Unbalanced parentheses in formula")
     }
 
-    expression
+    (expression, i)
   }
 }

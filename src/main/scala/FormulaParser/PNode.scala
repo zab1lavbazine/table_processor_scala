@@ -1,7 +1,7 @@
 package FormulaParser
 
 
-class PNode(private var _right_node: PNode = null, private var _left_node: PNode = null, private var value: String = null) {
+class PNode( var _right_node: PNode = null,  var _left_node: PNode = null,  var value: String = null) {
 
   def setRightNode(rightNode : PNode): Unit = {
     _right_node = rightNode
