@@ -6,7 +6,7 @@ import Table.Table
 object Main {
   def main (args: Array[String]): Unit = {
     val formualParser = FormulaParser
-    val root = formualParser.buildParseTree("-1 + 2")
+    val root = formualParser.buildParseTree(" 2 * 1 + 2 + \"hello\"")
     root.printNode()
 
     val evaluator = Evaluator

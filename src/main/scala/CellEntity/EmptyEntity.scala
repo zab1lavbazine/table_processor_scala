@@ -12,7 +12,7 @@ class EmptyEntity extends CellEntity (Emp){
 
   override def subtract(other: CellEntity): CellEntity = other match {
     case number : NumberEntity => new NumberEntity(-1 * number.getContent)
-    throw new UnsupportedOperationException(s"Subtraction is not supported for ${this.getEntityType.toString}")
+    case _ => throw new UnsupportedOperationException(s"Subtraction is not supported for ${this.getEntityType.toString} with ${other.getEntityType.toString}")
   }
 
   override def multiply(other: CellEntity): CellEntity =
