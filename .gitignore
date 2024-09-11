@@ -25,6 +25,7 @@ lib_managed/
 src_managed/
 .cache/
 .metals/
+.bsp/
 
 # Idea specific
 .idea/
