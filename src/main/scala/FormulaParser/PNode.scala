@@ -3,6 +3,14 @@ package FormulaParser
 
 class PNode(private var _right_node: PNode = null, private var _left_node: PNode = null, private var value: String = null) {
 
+  def setRightNode(rightNode : PNode): Unit = {
+    _right_node = rightNode
+  }
+
+  def setLeftNode(leftNode : PNode) : Unit = {
+    _left_node = leftNode
+  }
+
   def printNode(indent: String = ""): Unit = {
     // Print the current node with indentation
     println(indent + value)

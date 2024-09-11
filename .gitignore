@@ -24,6 +24,7 @@ project/project/
 lib_managed/
 src_managed/
 .cache/
+.metals/
 
 # Idea specific
 .idea/
