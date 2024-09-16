@@ -5,14 +5,34 @@ import CellEntity.{CellEntity, EmptyEntity, NumberEntity, TextEntity}
 
 
 
-class Cell( private var _content : CellEntity = new EmptyEntity) {
+class Cell( private var _content : CellEntity = new EmptyEntity, private var _formula : String = null) {
+
+  private var _id: Option[String] = None
+
+  def setId(id: String): Unit = {
+    _id = Option(id)
+  }
+
+  def getId : String = _id.get
+
+
   def updateContent(newContent : CellEntity): Unit = {
     _content = newContent
   }
 
+  def setFormula (formula : String): Unit = {
+    _formula = formula
+  }
+
+  def getFormula() : String = _formula
+
   def getContent : CellEntity = _content
 
   override def toString: String = _content.toString
+
+  def debugForPrint : String = {
+    s"Cell: ${_id.get} Content: ${_content.toString} Formula: ${_formula}"
+  }
 
 
   def +(other: Cell): Cell = {
@@ -33,6 +53,13 @@ class Cell( private var _content : CellEntity = new EmptyEntity) {
   def /(other : Cell): Cell = {
     val result : CellEntity = this._content.divide(other._content)
     new Cell(result)
+  }
+
+  override def hashCode(): Int = _id.hashCode()
+
+  override def equals(other: Any): Boolean = other match {
+    case that: Cell => this._id == that._id
+    case _ => false
   }
 
 }

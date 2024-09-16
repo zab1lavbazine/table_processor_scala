@@ -24,7 +24,6 @@ object FormulaParser {
   // Build the parse tree
   def buildParseTree(formula: String): PNode = {
     val cleanedFormula = removeSpaces(formula)
-    println("Parsing formula " + cleanedFormula)
     val (node, _) = parseExpression(cleanedFormula, 0, cleanedFormula.length)
     node
   }
@@ -77,14 +76,33 @@ object FormulaParser {
   }
 
     if (ch.isDigit || ch == '.') {
-      return parseNumberToken(formula, i, length)
+       parseNumberToken(formula, i, length)
+    } else if (ch.isLetter){
+      parseAlphaToken(formula, i, length)
     } else if (ch == '"') {
-      return parseStringToken(formula, i, length)
+       parseStringToken(formula, i, length)
     } else if (ch == '(') {
-      return parseSubexpression(formula, i, length)
+       parseSubexpression(formula, i, length)
     } else {
       throw new IllegalArgumentException(s"Unexpected character in formula: $ch")
     }
+  }
+
+  private def parseAlphaToken(formula: String, index: Int, length: Int): (PNode, Int) = {
+    var i = index
+
+    // Find the end of the letters
+    while (i < length && formula(i).isLetter) {
+      i += 1
+    }
+
+    // Find the end of the digits
+    while (i < length && formula(i).isDigit) {
+      i += 1
+    }
+    // Extract the token and create a PNode
+    val token = formula.substring(index, i)
+    (new PNode(value = token), i)
   }
 
   private def parseNumberToken(formula: String, index: Int, length: Int): (PNode, Int) = {

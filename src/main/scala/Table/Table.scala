@@ -5,7 +5,6 @@ import Position.{Position, PositionCounter}
 
 class Table(private var rows: Int = 2, private var cols: Int = 2) {
   private var _table: Array[Array[Cell]] = Array.ofDim[Cell](rows, cols)
-
   private val positionCounter = PositionCounter
 
   initializeTable()
@@ -21,7 +20,20 @@ class Table(private var rows: Int = 2, private var cols: Int = 2) {
   def setCell(cell: Cell, positionStr: String): Unit = {
     val position = positionCounter.countPosition(positionStr)
     checkPosition(position)
+    cell.setId(positionStr)
     _table(position._x)(position._y) = cell  // Access table by row (_x) and column (_y)
+  }
+
+  def removeCell(positionStr: String): Unit = {
+    val position = positionCounter.countPosition(positionStr)
+    checkPosition(position)
+    _table(position._x)(position._y) = new Cell()
+  }
+
+  def getCell(positionStr : String): Cell = {
+    val position = positionCounter.countPosition(positionStr)
+    checkPosition(position)
+    _table(position._x)(position._y)
   }
 
   // Check if the position is within bounds, if not resize the table

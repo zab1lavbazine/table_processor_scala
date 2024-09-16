@@ -10,7 +10,8 @@ class TextEntity(private var _content: String) extends CellEntity (Text){
   override def toString: String = _content
 
   override def add(other: CellEntity): CellEntity = other match {
-    case text: TextEntity => new TextEntity(_content + " " + text.getContent)
+    case text: TextEntity => new TextEntity(_content + text.getContent)
+    case number: NumberEntity => new TextEntity(_content + number.getContent)
     case _ => throw new IllegalArgumentException(s"Invalid operation with ${this.getEntityType.toString}")
   }
 
