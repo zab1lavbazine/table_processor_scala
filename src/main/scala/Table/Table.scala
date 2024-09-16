@@ -16,6 +16,10 @@ class Table(private var rows: Int = 2, private var cols: Int = 2) {
     }
   }
 
+
+  def getColumnCount : Int = cols
+  def getRowCount : Int = rows
+
   // Set a cell based on position string (e.g., "A1", "B2")
   def setCell(cell: Cell, positionStr: String): Unit = {
     val position = positionCounter.countPosition(positionStr)

@@ -35,7 +35,7 @@ object Main {
     tableManager.printGraph()
     tableManager.printTable()
     tableManager.setCell("\"hello i am under the water\"","A2")
-    tableManager.setCell("\"another edit of A1\"", "A1")
+//    tableManager.setCell("\"another edit of A1\"", "A1")
     tableManager.printGraph()
     tableManager.printTable()
 

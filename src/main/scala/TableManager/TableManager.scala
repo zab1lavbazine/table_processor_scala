@@ -59,10 +59,11 @@ class TableManager {
   }
 
   private def addRelationsBetweenCells(cells: ArrayBuffer[String], child: String): Boolean = {
+    println(s"Adding relations between cells: ${cells.mkString(", ")} and $child")
 
-    // if no cells, remove all relations from child
+    // if cells empty, remove all parents
     if (cells.isEmpty) {
-      _tableGraph.removeCell(child)
+      _tableGraph.removeParentRelation(child)
       return true
     }
 
@@ -92,7 +93,12 @@ class TableManager {
 
   def printGraph() = println(_tableGraph.toString)
 
-  def printTable(): Unit=
+  def printTable(): Unit= {
+    // make string with ---
+    val line = "-" * _table.getColumnCount * 5
+    println(line)
     println(_table.toString)
+    println(line)
+  }
 
 }

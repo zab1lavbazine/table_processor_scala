@@ -80,6 +80,13 @@ class TableGraph {
     }
   }
 
+  def removeParentRelation(child: String): Unit = {
+    val parents = graphParent.getOrElse(child, ArrayBuffer()).clone()
+    for (parent <- parents) {
+      removeRelation(parent, child)
+    }
+  }
+
 
   // Get parent relations for a given cell ID
   def getParentRelation(cellId: String): ArrayBuffer[String] = {
