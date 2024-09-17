@@ -6,3 +6,5 @@ lazy val root = (project in file("."))
   .settings(
     name := "tableProcessor"
   )
+
+libraryDependencies += "org.scalacheck" %% "scalacheck" % "1.18.1" % "test"

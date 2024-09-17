@@ -6,6 +6,14 @@ class Position(var _x : Int, var _y : Int) {
     _y = newY
   }
 
+  override def equals(other: Any): Boolean = {
+    other match {
+      case that: Position =>
+        that._x == this._x && that._y == this._y
+      case _ => false
+    }
+  }
+
   override def toString: String = {
     "Position " + _y.toString + " " + _x.toString
   }

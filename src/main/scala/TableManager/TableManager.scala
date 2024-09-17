@@ -9,11 +9,10 @@ import scala.collection.mutable.ArrayBuffer
 
 class TableManager {
 
-  private var _table : Table = new Table
   private val _formulaParser = FormulaParser
   private val _evaluator = Evaluator
   private val _tableGraph = new TableGraph
-
+  private var _table: Table = new Table
 
   def inInitializerEvaluator(): Unit = {
     _evaluator.setCallRetriver(_table.getCell)
@@ -32,14 +31,6 @@ class TableManager {
     }
   }
 
-
-  private def evaluateChildrens(cell: Cell): Unit = {
-    val children = _tableGraph.getChildRelation(cell.getId).clone()
-    for (child <- children) {
-      setCell(_table.getCell(child).getFormula(), child)
-    }
-  }
-
   def getCell(str: String): Cell = {
     _table.getCell(str)
   }
@@ -53,13 +44,39 @@ class TableManager {
 
   private def validatePosition(str: String): Unit = {
     val positionPatter = "^[A-Z]+[0-9]+$".r
-    if (!positionPatter.matches(str)){
+    if (!positionPatter.matches(str)) {
       throw new IllegalArgumentException(s"Invalid position format: ${str}. Expected format: Letters followed by digits (eg. A1 AB12)")
     }
   }
 
+  def printGraph(): Unit = println(_tableGraph.toString)
+
+  def printTable(): Unit = {
+    val line = "-" * _table.getColumnCount * 10
+    println(line)
+    println(_table.toString)
+    println(line)
+  }
+
+  def printTableMarkdown(withHeader: Boolean = false): Unit = {
+    val headers = if (withHeader) _table.getHeader else "" // Get the headers only if needed
+    val rows = _table.getRows // Get the rows
+
+    // Combine headers and rows into a Markdown table format
+    val markdownTable = if (withHeader) s"$headers\n$rows" else rows
+
+    // Print the Markdown formatted table
+    println(markdownTable)
+  }
+
+  private def evaluateChildrens(cell: Cell): Unit = {
+    val children = _tableGraph.getChildRelation(cell.getId).clone()
+    for (child <- children) {
+      setCell(_table.getCell(child).getFormula(), child)
+    }
+  }
+
   private def addRelationsBetweenCells(cells: ArrayBuffer[String], child: String): Boolean = {
-    println(s"Adding relations between cells: ${cells.mkString(", ")} and $child")
 
     // if cells empty, remove all parents
     if (cells.isEmpty) {
@@ -91,14 +108,5 @@ class TableManager {
     }
   }
 
-  def printGraph() = println(_tableGraph.toString)
-
-  def printTable(): Unit= {
-    // make string with ---
-    val line = "-" * _table.getColumnCount * 5
-    println(line)
-    println(_table.toString)
-    println(line)
-  }
 
 }
