@@ -42,13 +42,6 @@ class TableManager {
     _table.removeCell(position)
   }
 
-  private def validatePosition(str: String): Unit = {
-    val positionPatter = "^[A-Z]+[0-9]+$".r
-    if (!positionPatter.matches(str)) {
-      throw new IllegalArgumentException(s"Invalid position format: ${str}. Expected format: Letters followed by digits (eg. A1 AB12)")
-    }
-  }
-
   def printGraph(): Unit = println(_tableGraph.toString)
 
   def printTable(): Unit = {
@@ -68,7 +61,6 @@ class TableManager {
     // Print the Markdown formatted table
     println(markdownTable)
   }
-
 
   def printFilteredTable(column: String, operator: String = null, value: String = null, markdownFormat: Boolean = true, withHeader: Boolean = false, filterType: FilterType = WithOperator): Unit = {
     val filteredValues = filterTable(column, operator, value, filterType)
@@ -100,6 +92,23 @@ class TableManager {
     val columnPattern = "^[A-Z]$".r
     if (!columnPattern.matches(str)) {
       throw new IllegalArgumentException(s"Invalid column format: ${str}. Expected format: Single letter (eg. A, B, C)")
+    }
+  }
+
+  def printInRange(from: String, to: String, withHeader: Boolean = false, markDownFormat: Boolean = true): Unit = {
+    validatePosition(from)
+    validatePosition(to)
+    val header = if (withHeader) _table.getHeaderForRange(from, to) else ""
+    val rows = _table.getRowsForRange(from, to)
+
+    val tableFormat = if (markDownFormat) s"$header\n$rows"
+    println(tableFormat)
+  }
+
+  private def validatePosition(str: String): Unit = {
+    val positionPatter = "^[A-Z]+[0-9]+$".r
+    if (!positionPatter.matches(str)) {
+      throw new IllegalArgumentException(s"Invalid position format: ${str}. Expected format: Letters followed by digits (eg. A1 AB12)")
     }
   }
 

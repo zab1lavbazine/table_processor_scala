@@ -144,6 +144,32 @@ class Table(private var rows: Int = 2, private var cols: Int = 2) {
     result
   }
 
+  def getHeaderForRange(from: String, to: String): String = {
+    val fromPosition = positionCounter.countPosition(from)
+    val toPosition = positionCounter.countPosition(to)
+    val columnHeaders = (fromPosition._y until toPosition._y + 1).map { col =>
+      ('A'.toInt + col).toChar.toString
+    }.mkString(" | ")
+
+    val separatorLine = (fromPosition._y until toPosition._y + 1).map(_ => "---").mkString(" | ")
+
+    // Return the complete header section for the table
+    s"| $columnHeaders |\n| $separatorLine |"
+  }
+
+  def getRowsForRange(from: String, to: String): String = {
+    val fromPosition = positionCounter.countPosition(from)
+    val toPosition = positionCounter.countPosition(to)
+    // Iterate over each row, convert the content of each cell to a string, and format it in Markdown table row format
+    (fromPosition._x until toPosition._x + 1).map { rowIdx =>
+      val rowContent = (fromPosition._y until toPosition._y + 1).map { colIdx =>
+        _table(rowIdx)(colIdx).getContent.toString
+      }.mkString(" | ")
+
+      s"| $rowContent |"
+    }.mkString("\n")
+  }
+
 
   // Initialize the table with default Cell objects
   private def initializeTable(): Unit = {

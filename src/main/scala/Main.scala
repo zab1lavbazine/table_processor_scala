@@ -43,11 +43,14 @@ object Main {
     tableManager.setCell("A1 + 10", "A2")
     tableManager.setCell("A2 + 12", "B1")
     tableManager.setCell("\"hello\"", "A1")
-    tableManager.printTableMarkdown()
+    tableManager.setCell("\"hello i am under the water\"", "D4")
+    //    tableManager.printTableMarkdown()
 
-    tableManager.printFilteredTable("A", "<", "hel")
+    //    tableManager.printFilteredTable("A", "<", "hel")
 
-    tableManager.printFilteredTable("A", filterType = IsNotEmpty)
+    //    tableManager.printFilteredTable("A", filterType = IsNotEmpty)
+
+    tableManager.printInRange("C1", "C2", withHeader = true)
 
   }
 }
