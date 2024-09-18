@@ -41,7 +41,10 @@ object Main {
 
     tableManager.setCell("A1 + 10", "A2")
     tableManager.setCell("A2 + 12", "B1")
+    tableManager.setCell("\"hello\"", "A1")
     tableManager.printTableMarkdown()
+
+    tableManager.printFilteredTable("A", "<", "hel")
 
   }
 }

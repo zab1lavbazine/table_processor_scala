@@ -69,6 +69,36 @@ class TableManager {
     println(markdownTable)
   }
 
+
+  def printFilteredTable(column: String, operator: String, value: String, markdownFormat: Boolean = true, withHeader: Boolean = false): Unit = {
+    val filteredValues = filterTable(column, operator, value)
+    // if markdown format is true, print the table in markdown format
+    if (markdownFormat) {
+      val header = if (withHeader) "| " + column + " |" else "" // get header from the column
+      // get header from the column
+      val rows = filteredValues.map(cell => s"| $cell |").mkString("\n")
+      println(s"$header\n$rows")
+    }
+  }
+
+  private def filterTable(column: String, operator: String, value: String): ArrayBuffer[String] = {
+    val columnIndex = evaluateColumn(column)
+    _table.filterTable(columnIndex, operator, value)
+  }
+
+  private def evaluateColumn(column: String): Int = {
+    validateColumn(column)
+    val columnNumber = column.charAt(0) - 'A'
+    columnNumber
+  }
+
+  private def validateColumn(str: String): Unit = {
+    val columnPattern = "^[A-Z]$".r
+    if (!columnPattern.matches(str)) {
+      throw new IllegalArgumentException(s"Invalid column format: ${str}. Expected format: Single letter (eg. A, B, C)")
+    }
+  }
+
   private def evaluateChildrens(cell: Cell): Unit = {
     val children = _tableGraph.getChildRelation(cell.getId).clone()
     for (child <- children) {

@@ -1,7 +1,10 @@
 package Table
 
 import Cell.Cell
+import CellEntity.{NumberEntity, TextEntity}
 import Position.{Position, PositionCounter}
+
+import scala.collection.mutable.ArrayBuffer
 
 class Table(private var rows: Int = 2, private var cols: Int = 2) {
   private val positionCounter = PositionCounter
@@ -19,12 +22,6 @@ class Table(private var rows: Int = 2, private var cols: Int = 2) {
     checkPosition(position)
     cell.setId(positionStr)
     _table(position._x)(position._y) = cell // Access table by row (_x) and column (_y)
-  }
-
-  def removeCell(positionStr: String): Unit = {
-    val position = positionCounter.countPosition(positionStr)
-    checkPosition(position)
-    _table(position._x)(position._y) = new Cell()
   }
 
   // Check if the position is within bounds, if not resize the table
@@ -52,6 +49,12 @@ class Table(private var rows: Int = 2, private var cols: Int = 2) {
     _table = newTable
     rows = newRows
     cols = newCols
+  }
+
+  def removeCell(positionStr: String): Unit = {
+    val position = positionCounter.countPosition(positionStr)
+    checkPosition(position)
+    _table(position._x)(position._y) = new Cell()
   }
 
   def getCell(positionStr: String): Cell = {
@@ -85,6 +88,33 @@ class Table(private var rows: Int = 2, private var cols: Int = 2) {
 
       s"| $rowContent |"
     }.mkString("\n")
+  }
+
+  def filterTable(columnIndex: Int, operator: String, value: String): ArrayBuffer[String] = {
+    // Iterate over each row and check if the cell content satisfies the filter condition
+    val result: ArrayBuffer[String] = ArrayBuffer()
+    for (r <- 0 until rows) {
+      val cell = _table(r)(columnIndex)
+      val cellContent = cell.getContent
+
+
+      if (cellContent.isInstanceOf[NumberEntity] || cellContent.isInstanceOf[TextEntity]) {
+        val isSatisfied = operator match {
+          case "==" => cellContent.equalsTo(new TextEntity(value))
+          case "!=" => !cellContent.equalsTo(new TextEntity(value))
+          case ">" => cellContent.compare(new TextEntity(value)) > 0
+          case "<" => cellContent.compare(new TextEntity(value)) < 0
+          case ">=" => cellContent.compare(new TextEntity(value)) >= 0
+          case "<=" => cellContent.compare(new TextEntity(value)) <= 0
+          case _ => throw new IllegalArgumentException(s"Invalid operator: $operator")
+        }
+        if (isSatisfied) result += cellContent.toString
+      } else {
+        //skip this
+      }
+      // if the cell satisfies the filter collect them and return the result
+    }
+    result
   }
 
   // Initialize the table with default Cell objects
