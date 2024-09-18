@@ -1,7 +1,7 @@
 package Table
 
 import Cell.Cell
-import CellEntity.{NumberEntity, TextEntity}
+import CellEntity.{EmptyEntity, NumberEntity, TextEntity}
 import Position.{Position, PositionCounter}
 
 import scala.collection.mutable.ArrayBuffer
@@ -22,6 +22,18 @@ class Table(private var rows: Int = 2, private var cols: Int = 2) {
     checkPosition(position)
     cell.setId(positionStr)
     _table(position._x)(position._y) = cell // Access table by row (_x) and column (_y)
+  }
+
+  def removeCell(positionStr: String): Unit = {
+    val position = positionCounter.countPosition(positionStr)
+    checkPosition(position)
+    _table(position._x)(position._y) = new Cell()
+  }
+
+  def getCell(positionStr: String): Cell = {
+    val position = positionCounter.countPosition(positionStr)
+    checkPosition(position)
+    _table(position._x)(position._y)
   }
 
   // Check if the position is within bounds, if not resize the table
@@ -49,18 +61,6 @@ class Table(private var rows: Int = 2, private var cols: Int = 2) {
     _table = newTable
     rows = newRows
     cols = newCols
-  }
-
-  def removeCell(positionStr: String): Unit = {
-    val position = positionCounter.countPosition(positionStr)
-    checkPosition(position)
-    _table(position._x)(position._y) = new Cell()
-  }
-
-  def getCell(positionStr: String): Cell = {
-    val position = positionCounter.countPosition(positionStr)
-    checkPosition(position)
-    _table(position._x)(position._y)
   }
 
   // Override toString for table visualization
@@ -116,6 +116,34 @@ class Table(private var rows: Int = 2, private var cols: Int = 2) {
     }
     result
   }
+
+  def filterIsEmpty(columnIndex: Int, operator: String): ArrayBuffer[String] = {
+    val result = ArrayBuffer[String]()
+    for (r <- 0 until rows) {
+      val cell = _table(r)(columnIndex)
+      val cellContent = cell.getContent
+
+      if (cellContent.isInstanceOf[EmptyEntity]) {
+        result += cellContent.toString
+      }
+    }
+    result
+  }
+
+
+  def filterIsNotEmpty(columnIndex: Int, operator: String): ArrayBuffer[String] = {
+    val result = ArrayBuffer[String]()
+    for (r <- 0 until rows) {
+      val cell = _table(r)(columnIndex)
+      val cellContent = cell.getContent
+
+      if (!cellContent.isInstanceOf[EmptyEntity]) {
+        result += cellContent.toString
+      }
+    }
+    result
+  }
+
 
   // Initialize the table with default Cell objects
   private def initializeTable(): Unit = {

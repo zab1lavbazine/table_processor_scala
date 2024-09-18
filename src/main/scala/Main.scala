@@ -1,6 +1,7 @@
 import FormulaParser.PNode
 import FormulaParser.{Evaluator, FormulaParser}
 import Table.Table
+import _root_.Table.TableGraph.{IsEmpty, IsNotEmpty}
 import TableManager.TableManager
 
 
@@ -45,6 +46,8 @@ object Main {
     tableManager.printTableMarkdown()
 
     tableManager.printFilteredTable("A", "<", "hel")
+
+    tableManager.printFilteredTable("A", filterType = IsNotEmpty)
 
   }
 }

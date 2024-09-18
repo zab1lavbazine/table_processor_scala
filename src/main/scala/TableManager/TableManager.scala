@@ -3,7 +3,7 @@ package TableManager
 import Cell.Cell
 import FormulaParser.{Evaluator, FormulaParser}
 import Table.Table
-import _root_.Table.TableGraph.TableGraph
+import _root_.Table.TableGraph.{FilterType, IsEmpty, IsNotEmpty, TableGraph, WithOperator}
 
 import scala.collection.mutable.ArrayBuffer
 
@@ -70,8 +70,8 @@ class TableManager {
   }
 
 
-  def printFilteredTable(column: String, operator: String, value: String, markdownFormat: Boolean = true, withHeader: Boolean = false): Unit = {
-    val filteredValues = filterTable(column, operator, value)
+  def printFilteredTable(column: String, operator: String = null, value: String = null, markdownFormat: Boolean = true, withHeader: Boolean = false, filterType: FilterType = WithOperator): Unit = {
+    val filteredValues = filterTable(column, operator, value, filterType)
     // if markdown format is true, print the table in markdown format
     if (markdownFormat) {
       val header = if (withHeader) "| " + column + " |" else "" // get header from the column
@@ -81,9 +81,13 @@ class TableManager {
     }
   }
 
-  private def filterTable(column: String, operator: String, value: String): ArrayBuffer[String] = {
+  private def filterTable(column: String, operator: String, value: String, filterType: FilterType): ArrayBuffer[String] = {
     val columnIndex = evaluateColumn(column)
-    _table.filterTable(columnIndex, operator, value)
+    filterType match {
+      case WithOperator => _table.filterTable(columnIndex, operator, value)
+      case IsEmpty => _table.filterIsEmpty(columnIndex, operator)
+      case IsNotEmpty => _table.filterIsNotEmpty(columnIndex, operator)
+    }
   }
 
   private def evaluateColumn(column: String): Int = {
