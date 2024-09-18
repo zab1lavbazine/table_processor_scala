@@ -4,6 +4,7 @@ import Cell.Cell
 import FormulaParser.{Evaluator, FormulaParser}
 import Table.Table
 import _root_.Table.TableGraph.{FilterType, IsEmpty, IsNotEmpty, TableGraph, WithOperator}
+import TableManager.CommandType
 
 import scala.collection.mutable.ArrayBuffer
 
@@ -12,12 +13,26 @@ class TableManager {
   private val _formulaParser = FormulaParser
   private val _evaluator = Evaluator
   private val _tableGraph = new TableGraph
+  private val _inputManager = new InputManager
   private var _table: Table = new Table
 
   def inInitializerEvaluator(): Unit = {
     _evaluator.setCallRetriver(_table.getCell)
   }
 
+
+  def start(): Unit = {
+    // i need to run all the time until stop command
+    while (true) {
+      var input: Option[(CommandType, List[String])] = null
+      try {
+        input = _inputManager.readInput()
+        manageInputWithCommand(input)
+      } catch {
+        case e: Exception => println(e.getMessage)
+      }
+    }
+  }
 
   def setCell(formula: String, position: String): Unit = {
     validatePosition(position)
@@ -43,13 +58,6 @@ class TableManager {
   }
 
   def printGraph(): Unit = println(_tableGraph.toString)
-
-  def printTable(): Unit = {
-    val line = "-" * _table.getColumnCount * 10
-    println(line)
-    println(_table.toString)
-    println(line)
-  }
 
   def printTableMarkdown(withHeader: Boolean = false): Unit = {
     val headers = if (withHeader) _table.getHeader else "" // Get the headers only if needed
@@ -111,6 +119,64 @@ class TableManager {
       throw new IllegalArgumentException(s"Invalid position format: ${str}. Expected format: Letters followed by digits (eg. A1 AB12)")
     }
   }
+
+  private def printTable(format: String): Unit = {
+    format match {
+      case "md" => printTableMarkdown()
+      case "csv" => printTableCSV()
+      case _ => println("Invalid format")
+    }
+  }
+
+  private def printTableCSV(): Unit = {
+    // Implement CSV formatting and printing here
+  }
+
+
+  private def manageInputWithCommand(maybeTuple: Option[(CommandType, List[String])]): Unit = {
+    maybeTuple match {
+      case Some((commandType, args)) =>
+        commandType match {
+          case AddCellCommand =>
+            if (args.length >= 2) {
+              // args(0) is position, args(1) is formula
+              setCell(args(0), args(1))
+            } else {
+              println("Invalid parameters for add cell command")
+            }
+
+          case CreateTable =>
+            if (args.length == 2) {
+              try {
+                // args(0) is number of rows, args(1) is number of columns
+                _table = new Table(args(0).toInt, args(1).toInt)
+              } catch {
+                case e: NumberFormatException => println("Invalid numbers for table dimensions")
+              }
+            } else {
+              println("Invalid parameters for create table command")
+            }
+
+          case RemoveCell =>
+            if (args.length == 1) {
+              removeCell(args(0))
+            } else {
+              println("Invalid parameters for remove cell command")
+            }
+
+          case PrintTable =>
+            val format = args.headOption.getOrElse("md") // Default to "md" if no format is provided
+            printTable(format)
+
+          case _ =>
+            println("Invalid command")
+        }
+
+      case None =>
+        println("Invalid command")
+    }
+  }
+
 
   private def evaluateChildrens(cell: Cell): Unit = {
     val children = _tableGraph.getChildRelation(cell.getId).clone()
