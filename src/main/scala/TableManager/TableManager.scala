@@ -4,7 +4,6 @@ import Cell.Cell
 import FormulaParser.{Evaluator, FormulaParser}
 import Table.Table
 import _root_.Table.TableGraph.{FilterType, IsEmpty, IsNotEmpty, TableGraph, WithOperator}
-import TableManager.CommandType
 
 import scala.collection.mutable.ArrayBuffer
 
@@ -81,6 +80,23 @@ class TableManager {
     }
   }
 
+  def printInRange(from: String, to: String, withHeader: Boolean = false, markDownFormat: Boolean = true): Unit = {
+    validatePosition(from)
+    validatePosition(to)
+    val header = if (withHeader) _table.getHeaderForRange(from, to) else ""
+    val rows = _table.getRowsForRange(from, to)
+
+    val tableFormat = if (markDownFormat) s"$header\n$rows"
+    println(tableFormat)
+  }
+
+  private def validatePosition(str: String): Unit = {
+    val positionPatter = "^[A-Z]+[0-9]+$".r
+    if (!positionPatter.matches(str)) {
+      throw new IllegalArgumentException(s"Invalid position format: ${str}. Expected format: Letters followed by digits (eg. A1 AB12)")
+    }
+  }
+
   private def filterTable(column: String, operator: String, value: String, filterType: FilterType): ArrayBuffer[String] = {
     val columnIndex = evaluateColumn(column)
     filterType match {
@@ -103,23 +119,6 @@ class TableManager {
     }
   }
 
-  def printInRange(from: String, to: String, withHeader: Boolean = false, markDownFormat: Boolean = true): Unit = {
-    validatePosition(from)
-    validatePosition(to)
-    val header = if (withHeader) _table.getHeaderForRange(from, to) else ""
-    val rows = _table.getRowsForRange(from, to)
-
-    val tableFormat = if (markDownFormat) s"$header\n$rows"
-    println(tableFormat)
-  }
-
-  private def validatePosition(str: String): Unit = {
-    val positionPatter = "^[A-Z]+[0-9]+$".r
-    if (!positionPatter.matches(str)) {
-      throw new IllegalArgumentException(s"Invalid position format: ${str}. Expected format: Letters followed by digits (eg. A1 AB12)")
-    }
-  }
-
   private def printTable(format: String): Unit = {
     format match {
       case "md" => printTableMarkdown()
@@ -137,14 +136,7 @@ class TableManager {
     maybeTuple match {
       case Some((commandType, args)) =>
         commandType match {
-          case AddCellCommand =>
-            if (args.length >= 2) {
-              // args(0) is position, args(1) is formula
-              setCell(args(0), args(1))
-            } else {
-              println("Invalid parameters for add cell command")
-            }
-
+          case AddCellCommand => if (args.length >= 2) setCell(args(1), args(0)) else println("Invalid parameters for add cell command")
           case CreateTable =>
             if (args.length == 2) {
               try {
@@ -163,10 +155,38 @@ class TableManager {
             } else {
               println("Invalid parameters for remove cell command")
             }
-
           case PrintTable =>
             val format = args.headOption.getOrElse("md") // Default to "md" if no format is provided
             printTable(format)
+
+          case FilterWithOperatorCommand =>
+            if (args.length == 3) {
+              println(s"Filtering column: ${args(0)}, operator: /${args(1)}/, value: /${args(2)}/")
+              printFilteredTable(args(0), args(1), args(2), filterType = WithOperator)
+            } else {
+              println(s"Invalid parameters for filter command. Received: ${args.mkString(", ")}")
+            }
+
+          case FilterIsEmptyCommand =>
+            if (args.length == 1) {
+              printFilteredTable(args(0), filterType = IsEmpty)
+            } else {
+              println("Invalid parameters for filter is empty command")
+            }
+
+          case FilterIsNotEmptyCommand =>
+            if (args.length == 1) {
+              printFilteredTable(args(0), filterType = IsNotEmpty)
+            } else {
+              println("Invalid parameters for filter is not empty command")
+            }
+
+          case Exit =>
+            println("Exiting program")
+            System.exit(0)
+
+          case Help =>
+            printHelp()
 
           case _ =>
             println("Invalid command")
@@ -175,6 +195,12 @@ class TableManager {
       case None =>
         println("Invalid command")
     }
+  }
+
+
+  private def printHelp(): Unit = {
+    println("Available commands:")
+    println(Commands.getCommandDescription)
   }
 
 

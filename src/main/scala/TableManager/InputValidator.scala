@@ -2,7 +2,17 @@ package TableManager
 
 object InputValidator {
 
-  private val commandList: List[CommandType] = List(CreateTable, AddCellCommand, FilterCommand, FilterIsEmptyCommand, FilterIsNotEmptyCommand, PrintTable)
+  private val commandList: List[CommandType] = List(
+    CreateTable,
+    RemoveCell,
+    PrintTable,
+    AddCellCommand,
+    FilterWithOperatorCommand,
+    FilterIsEmptyCommand,
+    FilterIsNotEmptyCommand,
+    Exit,
+    Help
+  )
 
   def determineCommand(input: String): Option[(CommandType, List[String])] = {
     commandList.flatMap { cmd =>

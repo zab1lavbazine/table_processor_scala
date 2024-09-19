@@ -14,41 +14,102 @@ sealed trait CommandType {
   }
 }
 
+object Commands {
+  val commandList: List[CommandType] = List(
+    CreateTable,
+    RemoveCell,
+    PrintTable,
+    AddCellCommand,
+    FilterWithOperatorCommand,
+    FilterIsEmptyCommand,
+    FilterIsNotEmptyCommand,
+    Exit,
+    Help
+  )
+
+  def getCommandDescription: String = {
+    val commandDescriptions = commandList.map { command =>
+      (command.name, getPatternDescription(command))
+    }
+
+    val maxCommandLength = commandDescriptions.map(_._1.length).max
+    val maxDescriptionLength = commandDescriptions.map(_._2.length).max
+
+    // Create table headers
+    val header = s"| Command${" " * (maxCommandLength - 7)} | Description${" " * (maxDescriptionLength - 11)} |"
+    val separator = s"|${"-" * (maxCommandLength + 2)}|${"-" * (maxDescriptionLength + 2)}|"
+
+    // Generate table rows
+    val rows = commandDescriptions.map { case (name, description) =>
+      s"| ${name.padTo(maxCommandLength, ' ')} | ${description.padTo(maxDescriptionLength, ' ')} |"
+    }.mkString("\n")
+
+    // Return the complete table
+    s"$header\n$separator\n$rows"
+  }
+
+  // This helper function can describe the command pattern or usage
+  private def getPatternDescription(command: CommandType): String = {
+    command match {
+      case CreateTable => "Creates a new table with <rows> and <columns>. Usage: --create-table <rows> <columns>"
+      case RemoveCell => "Removes a cell at the given <position>. Usage: --remove-cell <position>"
+      case PrintTable => "Prints the table in Markdown or CSV format. Usage: --print-table [--md|--csv]"
+      case AddCellCommand => "Adds a cell with <formula> at <position>. Usage: --add-cell <position> = <formula>"
+      case FilterWithOperatorCommand => "Filters rows by <column>, <operator>, and <value>. Usage: --filter <column> <operator> <value>"
+      case FilterIsEmptyCommand => "Filters rows where <column> is empty. Usage: --filter-is-empty <column>"
+      case FilterIsNotEmptyCommand => "Filters rows where <column> is not empty. Usage: --filter-is-not-empty <column>"
+      case Exit => "Exits the program. Usage: --exit"
+      case Help => "Displays the help message. Usage: --help"
+    }
+  }
+}
+
 
 case object CreateTable extends CommandType {
-  val name = "create_table"
+  val name = "--create-table"
   val pattern: Regex = """--create-table\s+(\d+)\s+(\d+)""".r
 }
 
 case object RemoveCell extends CommandType {
-  val name = "remove_cell"
+  val name = "--remove-cell"
   val pattern: Regex = """--remove-cell\s+([A-Z]+\d+)""".r
 }
 
 case object PrintTable extends CommandType {
-  val name = "print_table"
+  val name = "--print-table"
   val pattern: Regex = """--print-table(?:\s+--(md|csv))?""".r
 }
 
 case object AddCellCommand extends CommandType {
-  val name = "add_cell"
+  val name = "--add-cell"
   val pattern: Regex = """--add-cell\s+([A-Z]+\d+)\s*=\s*(.*)""".r
 }
 
-case object FilterCommand extends CommandType {
-  override val name: String = "Filter"
-  override val pattern: Regex = """--filter\s+([A-Z])\s*(==|!=|>|<|>=|<=)\s*(\d+|\w+)""".r
+case object FilterWithOperatorCommand extends CommandType {
+  override val name: String = "--filter"
+  override val pattern: Regex = """--filter\s+([A-Z])\s*(==|!=|>|<|>=|<=)\s*(.*)""".r
 }
 
 case object FilterIsEmptyCommand extends CommandType {
-  override val name: String = "FilterIsEmpty"
+  override val name: String = "--filter-is-empty"
   override val pattern: Regex = """--filter-is-empty\s+([A-Z])""".r
 }
 
 case object FilterIsNotEmptyCommand extends CommandType {
-  override val name: String = "FilterIsNotEmpty"
+  override val name: String = "--filter-is-not-empty"
   override val pattern: Regex = """--filter-is-not-empty\s+([A-Z])""".r
 }
+
+case object Exit extends CommandType {
+  override val name: String = "--exit"
+  override val pattern: Regex = """--exit""".r
+}
+
+case object Help extends CommandType {
+  override val name: String = "--help"
+  override val pattern: Regex = """--help""".r
+}
+
 
 
 
