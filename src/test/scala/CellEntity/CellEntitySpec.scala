@@ -128,5 +128,14 @@ object CellEntitySpec extends Properties("CellEntity") {
     Prop.all(addResult, divideError, multiplyError, subtractError)
   }
 
+  property("check toString method for number entities") = {
+    val cellEntity1 = new NumberEntity(10)
+    cellEntity1.toString == "10"
+    val cellEntity2 = new NumberEntity(10.5)
+    cellEntity2.toString == "10.5"
+    val cellEntity3 = new TextEntity("toString method")
+    cellEntity3.toString == "toString method"
+  }
+
 
 }
