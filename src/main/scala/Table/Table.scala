@@ -1,7 +1,7 @@
 package Table
 
 import Cell.Cell
-import CellEntity.{EmptyEntity, NumberEntity, TextEntity}
+import CellEntity.{CellEntity, EmptyEntity, NumberEntity, TextEntity}
 import Position.{Position, PositionCounter}
 
 import scala.collection.mutable.ArrayBuffer
@@ -15,6 +15,60 @@ class Table(private var rows: Int = 2, private var cols: Int = 2) {
   def getColumnCount: Int = cols
 
   def getRowCount: Int = rows
+
+
+  def createTableWithHeaderAndRows(header: Array[String], rows: scala.collection.mutable.Map[Int, List[String]]): Unit = {
+    // get the number of columns from the header
+    val numberOfColumns = header.length
+    // print header
+    println(s"Header: ${header.mkString(", ")}")
+    // print row and columns
+    println(s"Rows: ${rows.mkString(", ")}")
+
+    // Check that all adjusted rows have the same number of columns as the header
+    if (rows.exists { case (_, row) => row.length != numberOfColumns }) {
+      throw new IllegalArgumentException("All rows must have the same number of columns as the header")
+    }
+    // init the cells or perform a resize if needed
+    initializeCells(rows, numberOfColumns)
+  }
+
+
+  private def initializeCells(rows: scala.collection.mutable.Map[Int, List[String]], numberOfColumns: Int): Unit = {
+    // Take the maximum row number from the map
+    val maxRowIndex = rows.keys.maxOption.getOrElse(0)
+    resize(newRows = maxRowIndex, newCols = numberOfColumns)
+
+    // Initialize cells based on the rows data
+    for (rowIndex <- 1 to maxRowIndex) { // Iterate over existing row indices
+      for (colIndex <- 0 until numberOfColumns) {
+        // Get the value for the current row and column, default to empty if not present
+        val cellValue = rows.get(rowIndex) match {
+          case Some(values) =>
+            if (colIndex < values.length) values(colIndex).trim else "" // Handle missing columns
+          case None => "" // Handle missing rows
+        }
+
+        // Determine the cell entity based on the content
+        val cellEntity: CellEntity = cellValue match {
+          case value if value.isEmpty => new EmptyEntity() // Handle empty string as EmptyEntity
+          case value if value.forall(_.isDigit) => new NumberEntity(value.toDouble) // Numeric value
+          case value => new TextEntity(value) // Default to TextEntity
+        }
+
+        val cell = new Cell(cellEntity)
+        val position = new Position(rowIndex - 1, colIndex) // Adjust for zero-based index
+        setCell(cell = cell, position = position)
+      }
+    }
+  }
+
+
+  private def setCell(cell: Cell, position: Position): Unit = {
+    checkPosition(position)
+    cell.setId(position.convertToTableIndex())
+    _table(position._x)(position._y) = cell
+  }
 
   // Set a cell based on position string (e.g., "A1", "B2")
   def setCell(cell: Cell, positionStr: String): Unit = {
@@ -131,7 +185,6 @@ class Table(private var rows: Int = 2, private var cols: Int = 2) {
     result
   }
 
-
   def filterIsNotEmpty(columnIndex: Int, operator: String): ArrayBuffer[String] = {
     val result = ArrayBuffer[String]()
     for (r <- 0 until rows) {
@@ -170,7 +223,6 @@ class Table(private var rows: Int = 2, private var cols: Int = 2) {
       s"| $rowContent |"
     }.mkString("\n")
   }
-
 
   // Initialize the table with default Cell objects
   private def initializeTable(): Unit = {

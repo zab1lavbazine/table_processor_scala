@@ -167,6 +167,14 @@ class TableManager {
               println(s"Invalid parameters for filter command. Received: ${args.mkString(", ")}")
             }
 
+          case Import =>
+            args match {
+              case fileName :: Nil => // Expecting just the file name as the only argument
+                importTable(fileName.trim) // Trim the file name
+              case _ =>
+                println("Invalid parameters for import command")
+            }
+
           case FilterIsEmptyCommand => // does not work todo()
             if (args.length == 1) {
               printFilteredTable(args(0), filterType = IsEmpty)
@@ -201,6 +209,50 @@ class TableManager {
   private def printHelp(): Unit = {
     println("Available commands:")
     println(Commands.getCommandDescription)
+  }
+
+  private def importTable(fileName: String, separator: String = ","): Unit = {
+    // check for separator
+    if (separator.length != 1) {
+      throw new IllegalArgumentException("Separator must be a single character")
+    }
+
+    // Check if file exists
+    val file = new java.io.File(fileName)
+    if (!file.exists) {
+      throw new IllegalArgumentException(s"File $fileName does not exist")
+    }
+
+    val fileContent = scala.io.Source.fromFile(fileName).getLines().toList
+
+    // check if the file is empty
+    if (fileContent.isEmpty) {
+      throw new IllegalArgumentException("File is empty")
+    }
+    // get header
+    val header = fileContent.head.split(separator).map(_.trim).toList
+    val headerElemCount = header.length
+
+    // get rows
+    val rows = scala.collection.mutable.Map[Int, List[String]]()
+
+    fileContent.tail.foreach { line =>
+      val split = line.split(separator).map(_.trim)
+      val rowNumber = split.head.toInt
+      var values = split.tail.toList
+      while (values.length < headerElemCount) {
+        values = values :+ ""
+      }
+      rows(rowNumber) = values
+    }
+
+    // create a new table from the import
+    createNewTableFromImport(header, rows)
+  }
+
+  private def createNewTableFromImport(header: List[String], rowsMap: scala.collection.mutable.Map[Int, List[String]]): Unit = {
+    // create a new table with the header and rows
+    _table.createTableWithHeaderAndRows(header.toArray, rowsMap)
   }
 
 

@@ -60,6 +60,7 @@ object Commands {
       case FilterIsNotEmptyCommand => "Filters rows where <column> is not empty. Usage: --filter-is-not-empty <column>"
       case Exit => "Exits the program. Usage: --exit"
       case Help => "Displays the help message. Usage: --help"
+      case Import => "Imports a table from a file. Usage: --input-file [--separator <separator>] <filename>"
     }
   }
 }
@@ -110,6 +111,10 @@ case object Help extends CommandType {
   override val pattern: Regex = """--help""".r
 }
 
+case object Import extends CommandType {
+  override val name: String = "--input-file"
+  override val pattern: Regex = """--input-file\s+(.+)""".r
+}
 
 
 

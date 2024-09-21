@@ -11,7 +11,8 @@ object InputValidator {
     FilterIsEmptyCommand,
     FilterIsNotEmptyCommand,
     Exit,
-    Help
+    Help,
+    Import
   )
 
   def determineCommand(input: String): Option[(CommandType, List[String])] = {

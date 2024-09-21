@@ -1,9 +1,20 @@
 package Table.Position
 
-class Position(var _x : Int, var _y : Int) {
-  def setPosition(newX : Int, newY : Int): Unit = {
+class Position(var _x: Int, var _y: Int) {
+
+  
+  def setPosition(newX: Int, newY: Int): Unit = {
     _x = newX
     _y = newY
+  }
+
+
+  def convertToTableIndex(): String = {
+    // get position like A1 or B2
+    val x = _x + 1
+    val y = _y + 1
+    val xChar = ('A'.toInt + x).toChar
+    xChar.toString + y.toString
   }
 
   override def equals(other: Any): Boolean = {
