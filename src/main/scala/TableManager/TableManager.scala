@@ -159,7 +159,7 @@ class TableManager {
             val format = args.headOption.getOrElse("md") // Default to "md" if no format is provided
             printTable(format)
 
-          case FilterWithOperatorCommand =>
+          case FilterWithOperatorCommand => // does not work todo()
             if (args.length == 3) {
               println(s"Filtering column: ${args(0)}, operator: /${args(1)}/, value: /${args(2)}/")
               printFilteredTable(args(0), args(1), args(2), filterType = WithOperator)
@@ -167,14 +167,14 @@ class TableManager {
               println(s"Invalid parameters for filter command. Received: ${args.mkString(", ")}")
             }
 
-          case FilterIsEmptyCommand =>
+          case FilterIsEmptyCommand => // does not work todo()
             if (args.length == 1) {
               printFilteredTable(args(0), filterType = IsEmpty)
             } else {
               println("Invalid parameters for filter is empty command")
             }
 
-          case FilterIsNotEmptyCommand =>
+          case FilterIsNotEmptyCommand => // does not work todo()
             if (args.length == 1) {
               printFilteredTable(args(0), filterType = IsNotEmpty)
             } else {
