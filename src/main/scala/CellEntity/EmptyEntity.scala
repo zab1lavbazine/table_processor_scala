@@ -30,4 +30,12 @@ class EmptyEntity extends CellEntity(Emp) {
     case _: EmptyEntity => 0
     case _ => throw new IllegalArgumentException(s"Invalid operation with ${this.getEntityType.toString} and ${other.getEntityType.toString}")
   }
+
+  override def getContent: Any = {
+    throw new UnsupportedOperationException(s"Get content is not supported for ${this.getEntityType.toString}")
+  }
+
+  override def updateContent(newContent: Any): Unit = {
+    throw new UnsupportedOperationException(s"Update content is not supported for ${this.getEntityType.toString}")
+  }
 }

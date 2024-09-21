@@ -1,19 +1,20 @@
 package CellEntity
 
 class TextEntity(private var _content: String) extends CellEntity(Text) {
-  def updateContent(newContent: String): Unit = {
-    _content = newContent
+  override def updateContent(newContent: Any): Unit = {
+    if (!newContent.isInstanceOf[String]) throw new IllegalArgumentException("Invalid content type")
+    _content = newContent.asInstanceOf[String]
   }
 
   override def toString: String = _content
 
   override def add(other: CellEntity): CellEntity = other match {
     case text: TextEntity => new TextEntity(_content + text.getContent)
-    case number: NumberEntity => new TextEntity(_content + number.getContent)
+    case number: NumberEntity => new TextEntity(_content + number.toString)
     case _ => throw new IllegalArgumentException(s"Invalid operation with ${this.getEntityType.toString}")
   }
 
-  def getContent: String = _content
+  override def getContent: String = _content
 
   // Since text entities typically don't support subtraction or multiplication,
   // we can throw exceptions or return the current instance in those cases.

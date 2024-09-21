@@ -1,19 +1,25 @@
 package CellEntity
 
 class NumberEntity(private var _content: Double) extends CellEntity(Num) {
-  def updateContent(newContent: Double): Unit = {
-    _content = newContent
+
+  override def updateContent(newContent: Any): Unit = {
+    if (!newContent.isInstanceOf[Double]) throw new IllegalArgumentException("Invalid content type")
+    _content = newContent.asInstanceOf[Double]
   }
 
-  def getContent: Double = _content
-
-  override def toString: String = _content.toString
+  override def getContent: Double = _content
 
   override def add(other: CellEntity): CellEntity = other match {
     case number: NumberEntity => new NumberEntity(_content + number._content)
-    case text: TextEntity => new TextEntity(_content.toString + text)
+    case text: TextEntity => new TextEntity(this.toString + text)
     case _: EmptyEntity => new NumberEntity(_content)
     case _ => throw new IllegalArgumentException(s"Invalid operation with ${this.getEntityType.toString} and ${other.getEntityType.toString}")
+  }
+
+  override def toString: String = {
+    // check if double is a whole number and return it as an integer
+    if (_content % 1 == 0) _content.toInt.toString
+    else _content.toString
   }
 
   override def subtract(other: CellEntity): CellEntity = other match {
