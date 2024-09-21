@@ -1,7 +1,7 @@
 package CellEntity
 
 import org.scalacheck.Prop.forAll
-import org.scalacheck.Properties
+import org.scalacheck.{Prop, Properties}
 
 object CellEntitySpec extends Properties("CellEntity") {
 
@@ -29,10 +29,103 @@ object CellEntitySpec extends Properties("CellEntity") {
   }
 
 
-  property("Add operation between difference entities") = {
+  property("Operations between number and text entities") = {
     val cellEntity1 = new NumberEntity(10)
     val cellEntity2 = new TextEntity("10")
-    cellEntity1.add(cellEntity2).equalsTo(new TextEntity("1010"))
+
+    // Check the addition operation
+    val addResult = cellEntity1.add(cellEntity2).equalsTo(new TextEntity("1010"))
+
+    // Check for expected exceptions in divide, multiply, and subtract
+    val divideError = try {
+      cellEntity1.divide(cellEntity2)
+      false // If no exception, test fails
+    } catch {
+      case _: IllegalArgumentException => true // Expected exception, test passes
+    }
+
+    val multiplyError = try {
+      cellEntity1.multiply(cellEntity2)
+      false
+    } catch {
+      case _: IllegalArgumentException => true
+    }
+
+    val subtractError = try {
+      cellEntity1.subtract(cellEntity2)
+      false
+    } catch {
+      case _: IllegalArgumentException => true
+    }
+
+    // Combine all tests using Prop.all
+    Prop.all(addResult, divideError, multiplyError, subtractError)
+  }
+
+  property("Operations between empty and text entity") = {
+    val cellEntity1 = new EmptyEntity
+    val cellEntity2 = new TextEntity("10")
+
+    // Check the addition operation
+    val addResult = cellEntity1.add(cellEntity2).equalsTo(cellEntity2)
+
+    // Check for expected exceptions in divide, multiply, and subtract
+    val divideError = try {
+      cellEntity1.divide(cellEntity2)
+      false // If no exception, test fails
+    } catch {
+      case _: UnsupportedOperationException => true // Expected exception, test passes
+    }
+
+    val multiplyError = try {
+      cellEntity1.multiply(cellEntity2)
+      false
+    } catch {
+      case _: UnsupportedOperationException => true
+    }
+
+    val subtractError = try {
+      cellEntity1.subtract(cellEntity2)
+      false
+    } catch {
+      case _: UnsupportedOperationException => true
+    }
+
+    // Combine all tests using Prop.all
+    Prop.all(addResult, divideError, multiplyError, subtractError)
+  }
+
+  property("Operations between empty and number entity") = {
+    val cellEntity1 = new EmptyEntity
+    val cellEntity2 = new NumberEntity(10)
+
+    // Check the addition operation
+    val addResult = cellEntity1.add(cellEntity2).equalsTo(cellEntity2)
+
+    // Check for expected exceptions in divide, multiply, and subtract
+    val divideError = try {
+      cellEntity1.divide(cellEntity2)
+      false // If no exception, test fails
+    } catch {
+      case _: UnsupportedOperationException => true // Expected exception, test passes
+    }
+
+    val multiplyError = try {
+      cellEntity1.multiply(cellEntity2)
+      false
+    } catch {
+      case _: UnsupportedOperationException => true
+    }
+
+    val subtractError = try {
+      cellEntity1.subtract(cellEntity2)
+      true
+    } catch {
+      case _: UnsupportedOperationException => false
+    }
+
+    // Combine all tests using Prop.all
+    Prop.all(addResult, divideError, multiplyError, subtractError)
   }
 
 
