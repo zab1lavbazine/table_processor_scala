@@ -78,7 +78,7 @@ case object RemoveCell extends CommandType {
 
 case object PrintTable extends CommandType {
   val name = "--print-table"
-  val pattern: Regex = """--print-table(?:\s+--(md|csv))?""".r
+  val pattern: Regex = """--print-table(?:\s+--(md|csv))?(?:\s+--header)?""".r
 }
 
 case object AddCellCommand extends CommandType {

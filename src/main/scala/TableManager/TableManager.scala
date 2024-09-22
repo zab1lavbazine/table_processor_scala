@@ -119,15 +119,15 @@ class TableManager {
     }
   }
 
-  private def printTable(format: String): Unit = {
+  private def printTable(format: String, withHeader: Boolean): Unit = {
     format match {
-      case "md" => printTableMarkdown()
-      case "csv" => printTableCSV()
+      case "md" => printTableMarkdown(withHeader = withHeader)
+      case "csv" => printTableCSV(withHeader = withHeader)
       case _ => println("Invalid format")
     }
   }
 
-  private def printTableCSV(): Unit = {
+  private def printTableCSV(withHeader: Boolean = false): Unit = {
     // Implement CSV formatting and printing here
   }
 
@@ -156,8 +156,10 @@ class TableManager {
               println("Invalid parameters for remove cell command")
             }
           case PrintTable =>
-            val format = args.headOption.getOrElse("md") // Default to "md" if no format is provided
-            printTable(format)
+            val format = args.find(arg => arg == "md" || arg == "csv").getOrElse("md") // Default to "md"
+            val withHeader = args.contains("--header") // header not working todo()
+            println(s"Printing arguments $args")
+            printTable(format, withHeader)
 
           case FilterWithOperatorCommand => // does not work todo()
             if (args.length == 3) {

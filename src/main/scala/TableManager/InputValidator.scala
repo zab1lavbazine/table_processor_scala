@@ -18,7 +18,7 @@ object InputValidator {
   def determineCommand(input: String): Option[(CommandType, List[String])] = {
     commandList.flatMap { cmd =>
       cmd.pattern.findFirstMatchIn(input).map { m =>
-        val params = (1 until m.groupCount + 1).map(m.group).toList
+        val params = (1 until m.groupCount + 1).map(m.group).filter(_ != null).toList
         (cmd, params)
       }
     }.headOption
