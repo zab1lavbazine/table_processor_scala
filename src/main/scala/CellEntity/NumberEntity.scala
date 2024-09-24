@@ -13,7 +13,7 @@ class NumberEntity(private var _content: Double) extends CellEntity(Num) {
     case number: NumberEntity => new NumberEntity(_content + number._content)
     case text: TextEntity => new TextEntity(this.toString + text)
     case _: EmptyEntity => new NumberEntity(_content)
-    case _ => throw new IllegalArgumentException(s"Invalid operation with ${this.getEntityType.toString} and ${other.getEntityType.toString}")
+    case _ => throwError(new UnsupportedOperationException("Addition"), this, other)
   }
 
   override def toString: String = {
@@ -25,18 +25,19 @@ class NumberEntity(private var _content: Double) extends CellEntity(Num) {
   override def subtract(other: CellEntity): CellEntity = other match {
     case number: NumberEntity => new NumberEntity(_content - number._content)
     case _: EmptyEntity => new NumberEntity(_content)
-    case _ => throw new IllegalArgumentException(s"Invalid operation with ${this.getEntityType.toString} and ${other.getEntityType.toString}")
+    case _ => throwError(new UnsupportedOperationException("Subtraction"), this, other)
   }
 
   override def multiply(other: CellEntity): CellEntity = other match {
     case number: NumberEntity => new NumberEntity(_content * number._content)
     case _: EmptyEntity => new NumberEntity(_content)
-    case _ => throw new IllegalArgumentException(s"Invalid operation with ${this.getEntityType.toString} and ${other.getEntityType.toString}")
+    case _ => throwError(new UnsupportedOperationException("Multiplication"), this, other)
   }
+
 
   override def divide(other: CellEntity): CellEntity = other match {
     case number: NumberEntity => new NumberEntity(_content / number._content)
-    case _ => throw new IllegalArgumentException(s"Invalid operation with ${this.getEntityType.toString} and ${other.getEntityType.toString}")
+    case _ => throwError(new UnsupportedOperationException("Division"), this, other)
   }
 
   override def equalsTo(other: CellEntity): Boolean = other match {
@@ -47,7 +48,7 @@ class NumberEntity(private var _content: Double) extends CellEntity(Num) {
   override def compare(other: CellEntity): Int = other match {
     case number: NumberEntity => _content.compareTo(number._content)
     case text: TextEntity => _content.compareTo(text.getContent.toDouble)
-    case _ => throw new IllegalArgumentException(s"Invalid operation with ${this.getEntityType.toString} and ${other.getEntityType.toString}")
+    case _ => throwError(new UnsupportedOperationException("Comparison"), this, other)
   }
 
 

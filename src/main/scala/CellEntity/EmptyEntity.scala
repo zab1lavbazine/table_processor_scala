@@ -7,7 +7,7 @@ class EmptyEntity extends CellEntity(Emp) {
     case number: NumberEntity => number
     case text: TextEntity => text
     case _: EmptyEntity => this
-    case _ => throw new IllegalArgumentException(s"Invalid type for addition with ${this.getEntityType.toString}")
+    case _ => throwError(new UnsupportedOperationException("Addition"), this, other)
   }
 
   override def subtract(other: CellEntity): CellEntity = other match {
@@ -28,7 +28,7 @@ class EmptyEntity extends CellEntity(Emp) {
 
   override def compare(other: CellEntity): Int = other match {
     case _: EmptyEntity => 0
-    case _ => throw new IllegalArgumentException(s"Invalid operation with ${this.getEntityType.toString} and ${other.getEntityType.toString}")
+    case _ => throwError(new UnsupportedOperationException("Comparison"), this, other)
   }
 
   override def getContent: Any = {
