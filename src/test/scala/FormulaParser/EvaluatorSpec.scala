@@ -29,10 +29,10 @@ case object EvaluatorSpec extends Properties("Evaluator") {
     val evaluator = Evaluator
     val rootNode = FormulaParser.buildParseTree("A1 + 10")
     val table = new Table()
+    table.setCell(new Cell(new NumberEntity(10)), "A1") // insert 10 in A1
     evaluator.setCallRetriver(table.getCell)
 
     //insert value in the table
-    table.setCell(new Cell(new NumberEntity(10)), "A1") // insert 10 in A1
 
     // evaluate the formula with getting cell A1 from table
     val cell = evaluator.evaluate(rootNode)
