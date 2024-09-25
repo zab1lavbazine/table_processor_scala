@@ -41,21 +41,21 @@ object CellEntitySpec extends Properties("CellEntity") {
       cellEntity1.divide(cellEntity2)
       false // If no exception, test fails
     } catch {
-      case _: IllegalArgumentException => true // Expected exception, test passes
+      case _: java.lang.UnsupportedOperationException => true // Expected exception, test passes
     }
 
     val multiplyError = try {
       cellEntity1.multiply(cellEntity2)
       false
     } catch {
-      case _: IllegalArgumentException => true
+      case _: java.lang.UnsupportedOperationException => true
     }
 
     val subtractError = try {
       cellEntity1.subtract(cellEntity2)
       false
     } catch {
-      case _: IllegalArgumentException => true
+      case _: java.lang.UnsupportedOperationException => true
     }
 
     // Combine all tests using Prop.all

@@ -25,7 +25,7 @@ case object EvaluatorSpec extends Properties("Evaluator") {
   }
 
 
-  property("evaluate with and table") = {
+  property("evaluate with cell from table") = {
     val evaluator = Evaluator
     val rootNode = FormulaParser.buildParseTree("A1 + 10")
     val table = new Table()
@@ -37,6 +37,36 @@ case object EvaluatorSpec extends Properties("Evaluator") {
     // evaluate the formula with getting cell A1 from table
     val cell = evaluator.evaluate(rootNode)
     cell.toString == "20"
+  }
+
+  property("evaluate with empty cell from table") = {
+    val evaluator = Evaluator
+    val rootNode = FormulaParser.buildParseTree("A1 + 10")
+    val table = new Table()
+    evaluator.setCallRetriver(table.getCell)
+
+    try {
+      val cell = evaluator.evaluate(rootNode)
+      true
+    } catch {
+      case _: Exception => false
+    }
+  }
+
+
+  property("evaluate with invalid cell from table") = {
+    val evaluator = Evaluator
+    // D4 does not exist
+    val rootNode = FormulaParser.buildParseTree("D4 + \"hello\"")
+    val table = new Table()
+    evaluator.setCallRetriver(table.getCell)
+
+    try {
+      val cell = evaluator.evaluate(rootNode)
+      false
+    } catch {
+      case _ : java.lang.IllegalArgumentException  => true
+    }
   }
 
 }

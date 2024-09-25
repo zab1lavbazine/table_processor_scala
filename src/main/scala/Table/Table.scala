@@ -86,8 +86,15 @@ class Table(private var rows: Int = 2, private var cols: Int = 2) {
 
   def getCell(positionStr: String): Cell = {
     val position = positionCounter.countPosition(positionStr)
-    checkPosition(position)
+    checkGetCellPosition(position = position)
     _table(position._x)(position._y)
+  }
+
+  private def checkGetCellPosition(position : Position) : Unit = {
+    // check for the table size
+    if (position._x >= rows || position._y >= cols){
+      throw new IllegalArgumentException("Get cell: cell does not exists")
+    }
   }
 
   // Check if the position is within bounds, if not resize the table
