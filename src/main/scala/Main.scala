@@ -7,15 +7,14 @@ import TableManager.TableManager
 
 object Main extends App {
   val tableManager = new TableManager
-  tableManager.inInitializerEvaluator()
-  //  tableManager.start()
+   tableManager.start()
 
-  tableManager.setCell("10 + 12", "A1")
-  tableManager.setCell("A1 * 10", "A2")
-  tableManager.setCell("A2 / 10", "A3")
-  tableManager.setCell("A3 + 10", "A4")
-  tableManager.printDebug()
-  tableManager.printTableMarkdown()
+  // tableManager.setCell("10 + 12", "A1")
+  // tableManager.setCell("A1 * 10", "A2")
+  // tableManager.setCell("A2 / 10", "A3")
+  // tableManager.setCell("A3 + 10", "A4")
+  // tableManager.printDebug()
+  // tableManager.printTableMarkdown()
 
   //  try {
   //    tableManager.setCell("A2", "A1")

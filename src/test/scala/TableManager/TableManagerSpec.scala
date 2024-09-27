@@ -11,7 +11,6 @@ case object TableManagerSpec extends Properties("TableManager") {
     val formula2 = "A2"
 
     val tableManager = new TableManager()
-    tableManager.inInitializerEvaluator()
     tableManager.setCell(formula = formula1, position = formula2)
 
     // Expecting that setting a cell that creates a cycle will throw an exception

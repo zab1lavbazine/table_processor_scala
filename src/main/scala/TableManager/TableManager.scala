@@ -15,11 +15,10 @@ class TableManager {
   private val _inputManager = new InputManager
   private var _table: Table = new Table
 
-  def inInitializerEvaluator(): Unit = {
-    _evaluator.setCallRetriver(_table.getCell)
-  }
 
   def start(): Unit = {
+    // init the evaluator with the table getCell method
+    _evaluator.setCallRetriver(_table.getCell)
     // i need to run all the time until stop command
     while (true) {
       var input: Option[(CommandType, List[String])] = null
@@ -115,7 +114,6 @@ class TableManager {
     if (addRelationsBetweenCells(relations, position)) {
       newCell.setFormula(formula)
       _table.setCell(cell = newCell, positionStr = position)
-      println("NEW CELL VALUE id: " + newCell.getId + " IS: " + newCell.getContent + " and formula is: " + newCell.getFormula)
       evaluateChildren(newCell.getId)
     }
   }
@@ -224,13 +222,10 @@ class TableManager {
 
   private def evaluateChildren(cellId: String): Unit = {
     val childrens = _tableGraph.getChildRelation(cellId).clone()
-    println("GETTING CHILD FOR CELL: " + cellId)
     for (child <- childrens) {
-      println("Evaluating child: " + child + " with formula: " + getCell(child).getFormula)
       val newCell = getNewEvaluatedCell(getCell(child).getFormula)
       newCell.setFormula(getCell(child).getFormula)
       _table.setCell(newCell, child)
-      println("EVALUATE CELL VALUE id: " + newCell.getId + " IS: " + newCell.getContent + " and formula is: " + newCell.getFormula)
       evaluateChildren(child)
     }
   }
