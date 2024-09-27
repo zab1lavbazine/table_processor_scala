@@ -19,7 +19,6 @@ class TableManager {
     _evaluator.setCallRetriver(_table.getCell)
   }
 
-
   def start(): Unit = {
     // i need to run all the time until stop command
     while (true) {
@@ -28,35 +27,10 @@ class TableManager {
         input = _inputManager.readInput()
         manageInputWithCommand(input)
       } catch {
-        case e: Exception => println(e.getMessage)
+        case e: Exception => println(s"Error: ${e.getMessage}")
       }
     }
   }
-
-  def setCell(formula: String, position: String): Unit = {
-    validatePosition(position)
-    val parseTree = _formulaParser.buildParseTree(formula)
-    val newCell = _evaluator.evaluate(parseTree)
-    newCell.setFormula(formula)
-    val relations = _evaluator.getRelations
-    if (addRelationsBetweenCells(relations, position)) {
-      _table.setCell(newCell, position)
-      evaluateChildrens(newCell)
-    }
-  }
-
-  def getCell(str: String): Cell = {
-    _table.getCell(str)
-  }
-
-  def removeCell(position: String): Unit = {
-    validatePosition(position)
-    val positionWithoutSpaces = position.replaceAll("\\s", "")
-    _tableGraph.removeCell(positionWithoutSpaces)
-    _table.removeCell(position)
-  }
-
-  def printGraph(): Unit = println(_tableGraph.toString)
 
   def printTableMarkdown(withHeader: Boolean = false): Unit = {
     val headers = if (withHeader) _table.getHeader else "" // Get the headers only if needed
@@ -69,6 +43,22 @@ class TableManager {
     println(markdownTable)
   }
 
+  def removeCell(position: String): Unit = {
+    validatePosition(position)
+    val positionWithoutSpaces = position.replaceAll("\\s", "")
+    _tableGraph.removeCell(positionWithoutSpaces)
+    _table.removeCell(position)
+  }
+
+  private def validatePosition(str: String): Unit = {
+    val positionPatter = "^[A-Z]+[0-9]+$".r
+    if (!positionPatter.matches(str)) {
+      throw new IllegalArgumentException(s"Invalid position format: ${str}. Expected format: Letters followed by digits (eg. A1 AB12)")
+    }
+  }
+
+  def printGraph(): Unit = println(_tableGraph.toString)
+
   def printFilteredTable(column: String, operator: String = null, value: String = null, markdownFormat: Boolean = true, withHeader: Boolean = false, filterType: FilterType = WithOperator): Unit = {
     val filteredValues = filterTable(column, operator, value, filterType)
     // if markdown format is true, print the table in markdown format
@@ -77,23 +67,6 @@ class TableManager {
       // get header from the column
       val rows = filteredValues.map(cell => s"| $cell |").mkString("\n")
       println(s"$header\n$rows")
-    }
-  }
-
-  def printInRange(from: String, to: String, withHeader: Boolean = false, markDownFormat: Boolean = true): Unit = {
-    validatePosition(from)
-    validatePosition(to)
-    val header = if (withHeader) _table.getHeaderForRange(from, to) else ""
-    val rows = _table.getRowsForRange(from, to)
-
-    val tableFormat = if (markDownFormat) s"$header\n$rows"
-    println(tableFormat)
-  }
-
-  private def validatePosition(str: String): Unit = {
-    val positionPatter = "^[A-Z]+[0-9]+$".r
-    if (!positionPatter.matches(str)) {
-      throw new IllegalArgumentException(s"Invalid position format: ${str}. Expected format: Letters followed by digits (eg. A1 AB12)")
     }
   }
 
@@ -119,6 +92,99 @@ class TableManager {
     }
   }
 
+  def printInRange(from: String, to: String, withHeader: Boolean = false, markDownFormat: Boolean = true): Unit = {
+    validatePosition(from)
+    validatePosition(to)
+    val header = if (withHeader) _table.getHeaderForRange(from, to) else ""
+    val rows = _table.getRowsForRange(from, to)
+
+    val tableFormat = if (markDownFormat) s"$header\n$rows"
+    println(tableFormat)
+  }
+
+  def printDebug(): Unit = {
+    _table.printDebug()
+    println(_tableGraph.toString)
+  }
+
+  def setCell(formula: String, position: String): Unit = {
+    checkPositionNotInFormula(formula, position)
+    validatePosition(position)
+    val newCell = getNewEvaluatedCell(formula)
+    val relations = _evaluator.getRelations
+    if (addRelationsBetweenCells(relations, position)) {
+      newCell.setFormula(formula)
+      _table.setCell(cell = newCell, positionStr = position)
+      println("NEW CELL VALUE id: " + newCell.getId + " IS: " + newCell.getContent + " and formula is: " + newCell.getFormula)
+      evaluateChildren(newCell.getId)
+    }
+  }
+
+  def getCell(str: String): Cell = {
+    _table.getCell(str)
+  }
+
+  private def checkPositionNotInFormula(str: String, str1: String): Unit = {
+    if (str.contains(str1)) {
+      throw new IllegalArgumentException("Cannot set cell to formula that contains the cell itself")
+    }
+  }
+
+  private def manageInputWithCommand(maybeTuple: Option[(CommandType, List[String])]): Unit = {
+    maybeTuple match {
+      case Some((commandType, args)) =>
+        commandType match {
+          case AddCellCommand => manageAddCellCommand(args)
+          case CreateTable => manageCreateTable(args)
+          case RemoveCell => manageRemoveCell(args)
+          case PrintTable => managePrintTable(args)
+          case FilterWithOperatorCommand => manageFilterWithOperatorCommand(args)
+          case Import => manageImport(args)
+          case FilterIsEmptyCommand => manageFilterIsEmpty(args)
+          case FilterIsNotEmptyCommand => manageFilterIsNotEmpty((args))
+          case Exit =>
+            println("Exiting program")
+            System.exit(0)
+          case Help =>
+            printHelp()
+          case _ =>
+            println("Invalid command")
+        }
+      case None =>
+        println("Invalid command")
+    }
+  }
+
+  private def manageAddCellCommand(args: List[String]): Unit = {
+    if (args.length >= 2) {
+      setCell(args(1), args(0))
+    } else {
+      throwErrorWithMessage("Invalid usage of command add cell")
+    }
+  }
+
+  private def manageCreateTable(args: List[String]) = {
+    if (args.length >= 2) {
+      // logic for create table
+    } else {
+      throwErrorWithMessage("Invalid use of command create table")
+    }
+  }
+
+  private def managePrintTable(args: List[String]): Unit = {
+    if (args.length == 1) {
+      printTable(args(0), withHeader = false)
+    } else if (args.length == 2 && args(1) == "--with-header") {
+      printTable(args(0), withHeader = true)
+    } else {
+      throwErrorWithMessage("Invalid usage of command print table")
+    }
+  }
+
+  private def throwErrorWithMessage(errorStr: String): Unit = {
+    throw new IllegalArgumentException(errorStr)
+  }
+
   private def printTable(format: String, withHeader: Boolean): Unit = {
     format match {
       case "md" => printTableMarkdown(withHeader = withHeader)
@@ -131,86 +197,76 @@ class TableManager {
     // Implement CSV formatting and printing here
   }
 
-
-  private def manageInputWithCommand(maybeTuple: Option[(CommandType, List[String])]): Unit = {
-    maybeTuple match {
-      case Some((commandType, args)) =>
-        commandType match {
-          case AddCellCommand => if (args.length >= 2) setCell(args(1), args(0)) else println("Invalid parameters for add cell command")
-          case CreateTable =>
-            if (args.length == 2) {
-              try {
-                // args(0) is number of rows, args(1) is number of columns
-                _table = new Table(args(0).toInt, args(1).toInt)
-              } catch {
-                case e: NumberFormatException => println("Invalid numbers for table dimensions")
-              }
-            } else {
-              println("Invalid parameters for create table command")
-            }
-
-          case RemoveCell =>
-            if (args.length == 1) {
-              removeCell(args(0))
-            } else {
-              println("Invalid parameters for remove cell command")
-            }
-          case PrintTable =>
-            val format = args.find(arg => arg == "md" || arg == "csv").getOrElse("md") // Default to "md"
-            val withHeader = args.contains("--header") // header not working todo()
-            println(s"Printing arguments $args")
-            printTable(format, withHeader)
-
-          case FilterWithOperatorCommand => // does not work todo()
-            if (args.length == 3) {
-              println(s"Filtering column: ${args(0)}, operator: /${args(1)}/, value: /${args(2)}/")
-              printFilteredTable(args(0), args(1), args(2), filterType = WithOperator)
-            } else {
-              println(s"Invalid parameters for filter command. Received: ${args.mkString(", ")}")
-            }
-
-          case Import =>
-            args match {
-              case fileName :: Nil => // Expecting just the file name as the only argument
-                importTable(fileName.trim) // Trim the file name
-              case _ =>
-                println("Invalid parameters for import command")
-            }
-
-          case FilterIsEmptyCommand => // does not work todo()
-            if (args.length == 1) {
-              printFilteredTable(args(0), filterType = IsEmpty)
-            } else {
-              println("Invalid parameters for filter is empty command")
-            }
-
-          case FilterIsNotEmptyCommand => // does not work todo()
-            if (args.length == 1) {
-              printFilteredTable(args(0), filterType = IsNotEmpty)
-            } else {
-              println("Invalid parameters for filter is not empty command")
-            }
-
-          case Exit =>
-            println("Exiting program")
-            System.exit(0)
-
-          case Help =>
-            printHelp()
-
-          case _ =>
-            println("Invalid command")
-        }
-
-      case None =>
-        println("Invalid command")
-    }
+  private def manageRemoveCell(args: List[String]): Unit = {
+    // removeCell function
   }
 
+  private def manageFilterWithOperatorCommand(args: List[String]): Unit = { // todo() does not work
+
+  }
+
+  private def manageImport(args: List[String]): Unit = {
+
+  }
+
+  private def manageFilterIsEmpty(args: List[String]): Unit = { // does not work todo()
+
+  }
+
+  private def manageFilterIsNotEmpty(args: List[String]): Unit = { // does not work properly ()
+
+  }
 
   private def printHelp(): Unit = {
     println("Available commands:")
     println(Commands.getCommandDescription)
+  }
+
+  private def evaluateChildren(cellId: String): Unit = {
+    val childrens = _tableGraph.getChildRelation(cellId).clone()
+    println("GETTING CHILD FOR CELL: " + cellId)
+    for (child <- childrens) {
+      println("Evaluating child: " + child + " with formula: " + getCell(child).getFormula)
+      val newCell = getNewEvaluatedCell(getCell(child).getFormula)
+      newCell.setFormula(getCell(child).getFormula)
+      _table.setCell(newCell, child)
+      println("EVALUATE CELL VALUE id: " + newCell.getId + " IS: " + newCell.getContent + " and formula is: " + newCell.getFormula)
+      evaluateChildren(child)
+    }
+  }
+
+  private def getNewEvaluatedCell(formula: String): Cell = {
+    val parseTree = _formulaParser.buildParseTree(formula)
+    _evaluator.evaluate(parseTree)
+  }
+
+  private def addRelationsBetweenCells(cells: ArrayBuffer[String], child: String): Boolean = {
+
+    // if cells empty, remove all parents
+    if (cells.isEmpty) {
+      _tableGraph.removeParentRelation(child)
+      return true
+    }
+
+    // Keep track of successfully added relations for rollback if needed
+    val addedRelations = ArrayBuffer[(String, String)]()
+
+    try {
+      for (parent <- cells) {
+        if (!_tableGraph.addRelation(parent, child)) {
+          // If adding a relation fails, throw an exception to trigger rollback
+          throw new RuntimeException("Cycle detected")
+        }
+        addedRelations += ((parent, child))
+      }
+      // If no exceptions, all relations are added successfully
+      true
+    } catch {
+      case _: RuntimeException =>
+        // Rollback all added relations
+        println("Rolling back all added relations due to cycle detection")
+        false
+    }
   }
 
   private def importTable(fileName: String, separator: String = ","): Unit = {
@@ -258,44 +314,5 @@ class TableManager {
   }
 
 
-  private def evaluateChildrens(cell: Cell): Unit = {
-    val children = _tableGraph.getChildRelation(cell.getId).clone()
-    for (child <- children) {
-      setCell(_table.getCell(child).getFormula(), child)
-    }
-  }
-
-  private def addRelationsBetweenCells(cells: ArrayBuffer[String], child: String): Boolean = {
-
-    // if cells empty, remove all parents
-    if (cells.isEmpty) {
-      _tableGraph.removeParentRelation(child)
-      return true
-    }
-
-    // Keep track of successfully added relations for rollback if needed
-    val addedRelations = ArrayBuffer[(String, String)]()
-
-    try {
-      for (parent <- cells) {
-        if (!_tableGraph.addRelation(parent, child)) {
-          // If adding a relation fails, throw an exception to trigger rollback
-          throw new RuntimeException("Cycle detected")
-        }
-        addedRelations += ((parent, child))
-      }
-      // If no exceptions, all relations are added successfully
-      true
-    } catch {
-      case _: RuntimeException =>
-        // Rollback all added relations
-        println("Rolling back all added relations due to cycle detection")
-        for ((parent, child) <- addedRelations) {
-          _tableGraph.removeRelation(parent, child)
-        }
-        false
-    }
-  }
-
-
 }
+

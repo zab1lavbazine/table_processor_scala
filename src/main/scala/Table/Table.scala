@@ -75,26 +75,13 @@ class Table(private var rows: Int = 2, private var cols: Int = 2) {
     val position = positionCounter.countPosition(positionStr)
     checkPosition(position)
     cell.setId(positionStr)
-    _table(position._x)(position._y) = cell // Access table by row (_x) and column (_y)
+    _table(position._x)(position._y) = cell
   }
 
   def removeCell(positionStr: String): Unit = {
     val position = positionCounter.countPosition(positionStr)
     checkPosition(position)
     _table(position._x)(position._y) = new Cell()
-  }
-
-  def getCell(positionStr: String): Cell = {
-    val position = positionCounter.countPosition(positionStr)
-    checkGetCellPosition(position = position)
-    _table(position._x)(position._y)
-  }
-
-  private def checkGetCellPosition(position : Position) : Unit = {
-    // check for the table size
-    if (position._x >= rows || position._y >= cols){
-      throw new IllegalArgumentException("Get cell: cell does not exists")
-    }
   }
 
   // Check if the position is within bounds, if not resize the table
@@ -119,9 +106,25 @@ class Table(private var rows: Int = 2, private var cols: Int = 2) {
       newTable(r)(c) = new Cell() // Initialize with default Cell
     }
 
+    // Replace the old table with the new resized table
     _table = newTable
+
+    // Update rows and columns to the new sizes
     rows = newRows
     cols = newCols
+  }
+
+  def getCell(positionStr: String): Cell = {
+    val position = positionCounter.countPosition(positionStr)
+    checkGetCellPosition(position = position)
+    _table(position._x)(position._y)
+  }
+
+  private def checkGetCellPosition(position: Position): Unit = {
+    // check for the table size
+    if (position._x >= rows || position._y >= cols) {
+      throw new IllegalArgumentException("Get cell: cell does not exists")
+    }
   }
 
   // Override toString for table visualization
@@ -229,6 +232,12 @@ class Table(private var rows: Int = 2, private var cols: Int = 2) {
 
       s"| $rowContent |"
     }.mkString("\n")
+  }
+
+  def printDebug(): Unit = {
+    for (r <- 0 until rows; c <- 0 until cols) {
+      println(s"Row: $r, Col: $c, Cell: ${_table(r)(c).debugForPrint()}")
+    }
   }
 
   // Initialize the table with default Cell objects

@@ -12,7 +12,7 @@ class TableGraph {
   // Add relation between parent and child (using IDs)
   def addRelation(parentId: String, childId: String): Boolean = {
     // check if already exists
-    if (checkRelationsBeforeForDuplicates(parentId, childId)){
+    if (checkRelationsBeforeForDuplicates(parentId, childId)) {
       return true
     }
 
@@ -39,69 +39,10 @@ class TableGraph {
     false
   }
 
-  // Remove a cell completely from the graph
-  def removeCell(cellId: String): Unit = {
-
-    val parents = graphParent.getOrElse(cellId, ArrayBuffer()).clone()
-    for (parent <- parents) {
-      removeRelation(parent, cellId)
-    }
-
-    val children = graphChild.getOrElse(cellId, ArrayBuffer()).clone()
-    for (child <- children) {
-      removeRelation(cellId, child)
-    }
-
-    // Remove the cell from the graph
-    graphParent -= cellId
-    graphChild -= cellId
-
-  }
-
-
-  // Remove relation between parent and child
-  def removeRelation(parentId: String, childId: String): Unit = {
-    // Remove the child from the parent's list of children
-    graphChild.get(parentId) match {
-      case Some(children) =>
-        children -= childId
-        // Remove the parent if it has no more children
-        if (children.isEmpty) graphChild -= parentId
-      case None => // Parent not found, do nothing
-    }
-
-    // Remove the parent from the child's list of parents
-    graphParent.get(childId) match {
-      case Some(parents) =>
-        parents -= parentId
-        // Remove the child if it has no more parents
-        if (parents.isEmpty) graphParent -= childId
-      case None => // Child not found, do nothing
-    }
-  }
-
-  def removeParentRelation(child: String): Unit = {
-    val parents = graphParent.getOrElse(child, ArrayBuffer()).clone()
-    for (parent <- parents) {
-      removeRelation(parent, child)
-    }
-  }
-
-
-  // Get parent relations for a given cell ID
-  def getParentRelation(cellId: String): ArrayBuffer[String] = {
-    graphParent.getOrElse(cellId, ArrayBuffer())  // Correct, this gets the parents of a cell
-  }
-
-  // Get child relations for a given cell ID
-  def getChildRelation(cellId: String): ArrayBuffer[String] = {
-    graphChild.getOrElse(cellId, ArrayBuffer())  // Correct, this gets the children of a cell
-  }
-
   // Detect cycles in the graph starting from a given cell ID
   private def detectLoops(startCellId: String): Boolean = {
-    val visited = mutable.HashSet[String]()  // Tracks all visited nodes
-    val recursionStack = mutable.HashSet[String]()  // Tracks nodes in the current DFS path
+    val visited = mutable.HashSet[String]() // Tracks all visited nodes
+    val recursionStack = mutable.HashSet[String]() // Tracks nodes in the current DFS path
 
     def dfs(currentCellId: String): Boolean = {
       visited += currentCellId
@@ -128,6 +69,63 @@ class TableGraph {
     dfs(startCellId)
   }
 
+  // Remove a cell completely from the graph
+  def removeCell(cellId: String): Unit = {
+
+    val parents = graphParent.getOrElse(cellId, ArrayBuffer()).clone()
+    for (parent <- parents) {
+      removeRelation(parent, cellId)
+    }
+
+    val children = graphChild.getOrElse(cellId, ArrayBuffer()).clone()
+    for (child <- children) {
+      removeRelation(cellId, child)
+    }
+
+    // Remove the cell from the graph
+    graphParent -= cellId
+    graphChild -= cellId
+
+  }
+
+  // Remove relation between parent and child
+  def removeRelation(parentId: String, childId: String): Unit = {
+    // Remove the child from the parent's list of children
+    graphChild.get(parentId) match {
+      case Some(children) =>
+        children -= childId
+        // Remove the parent if it has no more children
+        if (children.isEmpty) graphChild -= parentId
+      case None => // Parent not found, do nothing
+    }
+
+    // Remove the parent from the child's list of parents
+    graphParent.get(childId) match {
+      case Some(parents) =>
+        parents -= parentId
+        // Remove the child if it has no more parents
+        if (parents.isEmpty) graphParent -= childId
+      case None => // Child not found, do nothing
+    }
+  }
+
+  def removeParentRelation(child: String): Unit = {
+    val parents = graphParent.getOrElse(child, ArrayBuffer()).clone()
+    if (parents.isEmpty) return // skip if no parents
+    for (parent <- parents) {
+      removeRelation(parent, child)
+    }
+  }
+
+  // Get parent relations for a given cell ID
+  def getParentRelation(cellId: String): ArrayBuffer[String] = {
+    graphParent.getOrElse(cellId, ArrayBuffer()) // Correct, this gets the parents of a cell
+  }
+
+  // Get child relations for a given cell ID
+  def getChildRelation(cellId: String): ArrayBuffer[String] = {
+    graphChild.getOrElse(cellId, ArrayBuffer()) // Correct, this gets the children of a cell
+  }
 
   // Override toString to display the graph relations
   override def toString: String = {
