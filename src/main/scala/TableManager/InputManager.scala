@@ -14,6 +14,4 @@ class InputManager {
       case None => throw new Exception("Invalid command type: " + input)
     }
   }
-
-
 }
