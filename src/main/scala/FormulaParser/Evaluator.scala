@@ -6,13 +6,10 @@ import CellEntity.{CellEntity, NumberEntity, TextEntity}
 import scala.collection.mutable.ArrayBuffer
 
 
-
 object Evaluator {
 
-  private var callRetriver : Option[(String) => Cell] = None
-
   private val _relations = ArrayBuffer[String]()
-
+  private var callRetriver: Option[(String) => Cell] = None
 
   def getRelations: ArrayBuffer[String] = {
     val rel = _relations.clone()
@@ -21,10 +18,10 @@ object Evaluator {
   }
 
 
-  def setCallRetriver(retriver : (String) => Cell) : Unit = {
+  def setCallRetriver(retriver: (String) => Cell): Unit = {
     callRetriver = Some(retriver)
   }
-  
+
   def evaluate(node: PNode): Cell = {
     // clear relations before new evaluation
     if (node == null) return new Cell
@@ -45,7 +42,7 @@ object Evaluator {
   private def evaluateLeafNode(node: PNode): Cell = {
     if (node.value == null) {
       throw new IllegalArgumentException("Null value encountered in leaf node.")
-    } 
+    }
 
     // Check if it's a number
     if (checkIfNumber(node.value)) {
@@ -53,7 +50,7 @@ object Evaluator {
     }
 
     // check if cell
-    if (checkIfCell(node.value)){
+    if (checkIfCell(node.value)) {
       return getCellFromTable(node)
     }
 
@@ -91,7 +88,7 @@ object Evaluator {
 
 
   private def evaluateOperation(operation: String, left: Cell, right: Cell): Cell = {
-    (operation) match {
+    operation match {
       case "+" => left + right
       case "-" => left - right
       case "*" => left * right

@@ -2,7 +2,7 @@ package Table.Position
 
 object PositionCounter {
 
-  def countPosition(positionStr: String) : Position = {
+  def countPosition(positionStr: String): Position = {
     validatePosition(positionStr)
     val (leftPart, rightPart) = splitPosition(positionStr)
 
@@ -12,18 +12,18 @@ object PositionCounter {
     new Position(rowIndex, columnIndex)
   }
 
-  private def validatePosition(str: String): Unit = {
+  def validatePosition(str: String): Unit = {
     val positionPatter = "^[A-Z]+[0-9]+$".r
-    if (!positionPatter.matches(str)){
+    if (!positionPatter.matches(str)) {
       throw new IllegalArgumentException(s"Invalid position format: ${str}. Expected format: Letters followed by digits (eg. A1 AB12)")
     }
   }
 
 
-  private def letterToNumber(str: String) : Int = {
+  private def letterToNumber(str: String): Int = {
     var result = 0
-    for (letter <- str){
-      result = result * 26 + (letter.toUpper - 'A'+ 1)
+    for (letter <- str) {
+      result = result * 26 + (letter.toUpper - 'A' + 1)
     }
     result
   }

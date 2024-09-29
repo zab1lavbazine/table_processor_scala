@@ -18,7 +18,7 @@ class Cell(private var _content: CellEntity = new EmptyEntity, private var _form
     _content = newContent
   }
 
-  def getFormula(): String = _formula
+  def getFormula: String = _formula
 
   def setFormula(formula: String): Unit = {
     _formula = formula
@@ -28,8 +28,8 @@ class Cell(private var _content: CellEntity = new EmptyEntity, private var _form
 
   override def toString: String = _content.toString
 
-  def debugForPrint: String = {
-    s"Cell: ${_id.get} Content: ${_content.toString} Formula: ${_formula}"
+  def debugForPrint(): String = {
+    s"Cell: ${_id.getOrElse("NULL")} Content: ${_content.toString} Formula: ${_formula}"
   }
 
 
