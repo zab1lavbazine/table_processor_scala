@@ -26,7 +26,8 @@ class TableManager {
     FilterIsEmptyCommand -> filterIsEmpty,
     FilterIsNotEmptyCommand -> filterIsNotEmpty,
     Exit -> (_ => exit()), // Assuming exit takes no arguments
-    Help -> (_ => help()) // Assuming help takes no arguments
+    Help -> (_ => help()), // Assuming help takes no arguments
+    Import -> importFromFile
   )
   private var _table: Table = new Table
 
@@ -76,6 +77,49 @@ class TableManager {
 
   private def exit(): Unit = {
     System.exit(0)
+  }
+
+  private def importFromFile(args: List[String]): Unit = {
+    if (args.length < 1) {
+      throw new IllegalArgumentException("Invalid number of arguments for Import command")
+    }
+    val filename = args.head
+    val separator = if (args.contains(SeparatorFlag.name)) {
+      Some(args(args.indexOf(SeparatorFlag.name) + 1))
+    } else {
+      None
+    }
+
+    checkFile(filename)
+
+    //open file
+    val source = scala.io.Source.fromFile(filename)
+    val lines = source.getLines().toArray
+    source.close()
+
+    // operate with filedata
+    val (header, rows) = extractHeaderAndRows(lines, separator)
+
+    _table.createTableWithHeaderAndRows(header, rows)
+  }
+
+
+  private def extractHeaderAndRows(strings: Array[String], maybeString: Option[String]): (Array[String], scala.collection.mutable.Map[Int, List[String]]) = {
+    val separator = maybeString.getOrElse(",")
+    val header = strings.head.split(separator)
+    val rows = scala.collection.mutable.Map[Int, List[String]]()
+    for (i <- 1 until strings.length) {
+      val row = strings(i).split(separator).toList
+      rows += (i -> row)
+    }
+    (header, rows)
+  }
+
+  private def checkFile(str: String): Unit = {
+    val file = new java.io.File(str)
+    if (!file.exists) {
+      throw new IllegalArgumentException("File does not exist")
+    }
   }
 
   private def help(): Unit = {

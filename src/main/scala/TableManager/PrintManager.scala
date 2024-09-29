@@ -16,23 +16,8 @@ object PrintManager {
     val colIndex = column.head - 'A' // Convert column letter to index (A -> 0, B -> 1, ...)
 
     // Print only the filtered rows for the specified column
-    printFilteredColumn(table, colIndex, hasHeader) // Pass true if you want to include the header
-  }
-
-  private def printFilteredColumn(table: Array[Array[Cell]], columnIndex: Int, includeHeader: Boolean = false): Unit = {
-    if (includeHeader) {
-      // Print the header for the specified column
-      println(s"| ${('A' + columnIndex).toChar} |")
-      println("| --- |") // Print separator line
-    }
-
-    // Iterate through the table and print the specified column only
-    for (row <- table.drop(if (includeHeader) 1 else 0)) { // Skip header if included
-      val cellContent = row.lift(columnIndex).map(_.getContent.toString).getOrElse("")
-      if (cellContent.trim.nonEmpty) { // Only print if the content is not empty
-        println(s"| $cellContent |")
-      }
-    }
+    val predicateIsNotEmpty: Cell => Boolean = cell => cell.getContent.toString.nonEmpty
+    printFilteredColumn(table, colIndex, predicateIsNotEmpty, hasHeader) // Pass true if you want to include the header
   }
 
   def considerPrintType(array: Array[Array[Cell]], args: List[String]): Unit = {
@@ -99,11 +84,63 @@ object PrintManager {
   }
 
   def filterIsEmpty(table: Array[Array[Cell]], args: List[String]): Unit = {
+    val hasHeader = args.contains(HeaderFlag.name)
+    val column = args.head // Assuming the first argument is the column letter
+    val colIndex = column.head - 'A' // Convert column letter to index (A -> 0, B -> 1, ...)
 
+    // Print only the filtered rows for the specified column
+    val predicateIsEmpty: Cell => Boolean = cell => cell.getContent.toString.isEmpty
+    printFilteredColumn(table, colIndex, predicateIsEmpty, hasHeader) // Pass true if you want to include the header
+  }
+
+  private def printFilteredColumn(
+                                   table: Array[Array[Cell]],
+                                   columnIndex: Int,
+                                   predicate: Cell => Boolean,
+                                   includeHeader: Boolean = false): Unit = {
+    if (includeHeader) {
+      // Print the header for the specified column
+      println(s"| ${('A' + columnIndex).toChar} |")
+      println("| --- |") // Print separator line
+    }
+
+    // Iterate through the table and print the specified column only
+    for (row <- table.drop(if (includeHeader) 1 else 0)) { // Skip header if included
+      row.lift(columnIndex).foreach { cell =>
+        if (predicate(cell)) {
+          println(s"| ${cell.getContent} |")
+        }
+      }
+    }
   }
 
   def filterWithOperator(table: Array[Array[Cell]], args: List[String]): Unit = {
+    val hasHeader = args.contains(HeaderFlag.name)
+    val column = args.head // Assuming the first argument is the column letter
+    val operator = args(1)
+    val value = args(2)
+    val colIndex = column.head - 'A' // Convert column letter to index (A -> 0, B -> 1, ...)
 
+    // Define a map of operators to their corresponding functions
+    val operatorMap: Map[String, (String, String) => Boolean] = Map(
+      "==" -> (_ == _),
+      "!=" -> (_ != _),
+      ">" -> (_ > _),
+      "<" -> (_ < _),
+      ">=" -> (_ >= _),
+      "<=" -> (_ <= _)
+    )
+
+    // Get the comparison function from the map
+    val compare: (String, String) => Boolean = operatorMap.getOrElse(operator,
+      throw new IllegalArgumentException(s"Invalid operator: $operator")
+    )
+
+    // Create the predicate using the retrieved comparison function
+    val predicate: Cell => Boolean = cell => compare(cell.getContent.toString, value)
+
+    printFilteredColumn(table, colIndex, predicate, hasHeader)
   }
+
 
 }
