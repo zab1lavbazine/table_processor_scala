@@ -3,6 +3,7 @@ package TableManager
 import Cell.Cell
 import FormulaParser.{Evaluator, FormulaParser}
 import Table.Table
+import _root_.Table.Position.PositionCounter
 import _root_.Table.TableGraph.{FilterType, IsEmpty, IsNotEmpty, TableGraph, WithOperator}
 
 import scala.collection.mutable.ArrayBuffer
@@ -13,8 +14,21 @@ class TableManager {
   private val _evaluator = Evaluator
   private val _tableGraph = new TableGraph
   private val _inputManager = new InputManager
-  private var _table: Table = new Table
+  private val _printManager = PrintManager
+  private val _positionCounter = PositionCounter
 
+  private val commandHandlers: Map[CommandType, List[String] => Unit] = Map(
+    CreateTable -> createTable,
+    RemoveCell -> removeCell,
+    PrintTable -> printTable,
+    AddCellCommand -> addCell,
+    FilterWithOperatorCommand -> filterWithOperator,
+    FilterIsEmptyCommand -> filterIsEmpty,
+    FilterIsNotEmptyCommand -> filterIsNotEmpty,
+    Exit -> (_ => exit()), // Assuming exit takes no arguments
+    Help -> (_ => help()) // Assuming help takes no arguments
+  )
+  private var _table: Table = new Table
 
   def start(): Unit = {
     // init the evaluator with the table getCell method
@@ -40,63 +54,110 @@ class TableManager {
         }
       }
       case None => throw new Exception("Invalid command type: " + input)
-    } 
+    }
+  }
+
+  private def printTable(args: List[String]): Unit = {
+    _printManager.considerPrintType(_table.getTable, args)
   }
 
 
- private val commandHandlers: Map[CommandType, List[String] => Unit] = Map(
-  CreateTable -> createTable,
-  RemoveCell -> removeCell,
-  PrintTable -> (_ => printTable()), // Assuming printTable takes no arguments
-  AddCellCommand -> addCell,
-  FilterWithOperatorCommand -> filterWithOperator,
-  FilterIsEmptyCommand -> filterIsEmpty,
-  FilterIsNotEmptyCommand -> filterIsNotEmpty,
-  Exit -> (_ => exit()), // Assuming exit takes no arguments
-  Help -> (_ => help()) // Assuming help takes no arguments
-)
-
-
-private def createTable(args: List[String]): Unit = {
-  if (args.length != 2) {
-    throw new IllegalArgumentException("Invalid number of arguments for CreateTable command")
+  private def filterWithOperator(args: List[String]): Unit = {
+    _printManager.filterWithOperator(_table.getTable, args)
   }
-  val rows = args(0).toInt
-  val cols = args(1).toInt
-  _table = new Table(rows, cols)
-}
 
-
-private def removeCell(args: List[String]): Unit = {
-  if (args.length != 1) {
-    throw new IllegalArgumentException("Invalid number of arguments for RemoveCell command")
+  private def filterIsEmpty(args: List[String]): Unit = {
+    _printManager.filterIsEmpty(_table.getTable, args)
   }
-  val position = args(0)
-  // remove from table
-  _table.removeCell(position)
-  // remove from graph
-  _tableGraph.removeCell(position)
-}
 
+  private def filterIsNotEmpty(args: List[String]): Unit = {
+    _printManager.filterIsNotEmpty(_table.getTable, args)
+  }
 
+  private def exit(): Unit = {
+    System.exit(0)
+  }
 
-
-private def addCell(args: List[String]): Unit = {
-  if (args.length != 3) {
-    throw new IllegalArgumentException("Invalid number of arguments for AddCell command")
+  private def help(): Unit = {
+    val commandDescription = Commands.getCommandDescription
+    println(commandDescription)
   }
 
 
-  val position = args(0)
-  val formula = args(1)
+  private def createTable(args: List[String]): Unit = {
+    if (args.length != 2) {
+      throw new IllegalArgumentException("Invalid number of arguments for CreateTable command")
+    }
+    val rows = args.head.toInt
+    val cols = args(1).toInt
+    _table = new Table(rows, cols)
+  }
 
-  // build parse tree and evaluate the formula
-  val formulaTree = _formulaParser.parse(formula)
-  val newCell = _evaluator.evaluate(formulaTree)
-  val relations = _evaluator.getRelations
-  // if (addRelationBetweenCells())
 
-}
+  private def removeCell(args: List[String]): Unit = {
+    if (args.length != 1) {
+      throw new IllegalArgumentException("Invalid number of arguments for RemoveCell command")
+    }
+    val position = args.head
+    // remove from table
+    _table.removeCell(position)
+    // remove from graph
+    _tableGraph.removeCell(position)
+  }
+
+
+  private def addCell(args: List[String]): Unit = {
+    if (args.length != 2) {
+      throw new IllegalArgumentException("Invalid number of arguments for AddCell command")
+    }
+
+    val position = args.head
+    val formula = args(1)
+    // check if table can get that cell position => throw error if position invalid
+    _positionCounter.validatePosition(position)
+
+    // build parse tree and evaluate the formula
+    val (newCell, relations) = getNewCellFromEvaluatorAndRelations(formula)
+    if (addRelationsToGraph(position, relations)) {
+      manageNewCell(newCell, position, formula)
+    } else {
+      throw new IllegalArgumentException("Invalid formula")
+    }
+  }
+
+  private def manageNewCell(newCell: Cell, position: String, formula: String): Unit = {
+    newCell.setFormula(formula)
+    _table.setCell(newCell, position)
+    reEvaluateChildren(position)
+  }
+
+  private def reEvaluateChildren(cellId: String): Unit = {
+    val children = _tableGraph.getChildRelation(cellId)
+    for (child <- children) {
+      val formula = _table.getCell(child).getFormula
+      val (newCell, relations) = getNewCellFromEvaluatorAndRelations(formula)
+      if (addRelationsToGraph(child, relations)) {
+        manageNewCell(newCell, child, formula)
+      } else {
+        throw new IllegalArgumentException("Invalid formula")
+      }
+    }
+  }
+
+  private def addRelationsToGraph(newCellID: String, parentIds: ArrayBuffer[String]): Boolean = {
+    for (parentId <- parentIds) {
+      if (!_tableGraph.addRelation(parentId, newCellID))
+        return false
+    }
+    true
+  }
+
+  private def getNewCellFromEvaluatorAndRelations(formula: String): (Cell, ArrayBuffer[String]) = {
+    val formulaTree = _formulaParser.buildParseTree(formula)
+    val newCell = _evaluator.evaluate(formulaTree)
+    val relations = _evaluator.getRelations
+    (newCell, relations)
+  }
 
 }
 

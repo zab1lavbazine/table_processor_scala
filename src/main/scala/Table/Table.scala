@@ -70,20 +70,6 @@ class Table(private var rows: Int = 2, private var cols: Int = 2) {
     _table(position._x)(position._y) = cell
   }
 
-  // Set a cell based on position string (e.g., "A1", "B2")
-  def setCell(cell: Cell, positionStr: String): Unit = {
-    val position = positionCounter.countPosition(positionStr)
-    checkPosition(position)
-    cell.setId(positionStr)
-    _table(position._x)(position._y) = cell
-  }
-
-  def removeCell(positionStr: String): Unit = {
-    val position = positionCounter.countPosition(positionStr)
-    checkPosition(position)
-    _table(position._x)(position._y) = new Cell()
-  }
-
   // Check if the position is within bounds, if not resize the table
   private def checkPosition(position: Position): Unit = {
     if (position._x >= rows || position._y >= cols) {
@@ -114,6 +100,20 @@ class Table(private var rows: Int = 2, private var cols: Int = 2) {
     cols = newCols
   }
 
+  // Set a cell based on position string (e.g., "A1", "B2")
+  def setCell(cell: Cell, positionStr: String): Unit = {
+    val position = positionCounter.countPosition(positionStr)
+    checkPosition(position)
+    cell.setId(positionStr)
+    _table(position._x)(position._y) = cell
+  }
+
+  def removeCell(positionStr: String): Unit = {
+    val position = positionCounter.countPosition(positionStr)
+    checkPosition(position)
+    _table(position._x)(position._y) = new Cell()
+  }
+
   def getCell(positionStr: String): Cell = {
     val position = positionCounter.countPosition(positionStr)
     checkGetCellPosition(position = position)
@@ -133,8 +133,8 @@ class Table(private var rows: Int = 2, private var cols: Int = 2) {
   }
 
 
-// return the full trable like array of arrays / copy
-  def getTable(): Array[Array[Cell]] = {
+  // return the full trable like array of arrays / copy
+  def getTable: Array[Array[Cell]] = {
     _table.map(_.clone()) // deep clone of the table
   }
 
