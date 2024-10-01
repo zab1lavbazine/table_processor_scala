@@ -83,6 +83,7 @@ object Commands {
       case Exit => "Exits the program. Usage: --exit"
       case Help => "Displays the help message. Usage: --help"
       case Import => "Imports a table from a file. Usage: --input-file [--separator <separator>] <filename>"
+      case Export => "Exports the table to a file. Usage: --export <filename> [--md|--csv]"
     }
   }
 }
@@ -115,6 +116,27 @@ case object PrintTable extends CommandType {
     }
   }
 
+}
+
+
+case object Export extends CommandType {
+  val name = "--export"
+  val pattern: Regex = """--export\s+(.+)""".r
+
+  override def extractParams(input: String): Option[List[String]] = {
+    pattern.findFirstMatchIn(input).map { matched =>
+      // Extract the filename
+      val filename = matched.group(1)
+
+      // Extract flags separately
+      val flags = Flags.flagList.flatMap { flag =>
+        if (input.contains(flag.name)) Some(flag.name) else None
+      }
+
+      // Return the filename along with any flags
+      List(filename) ++ flags
+    }
+  }
 }
 
 case object AddCellCommand extends CommandType {

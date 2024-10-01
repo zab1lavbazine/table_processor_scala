@@ -22,13 +22,15 @@ class TableManager {
     RemoveCell -> removeCell,
     PrintTable -> printTable,
     AddCellCommand -> addCell,
-    FilterWithOperatorCommand -> filterWithOperator,
-    FilterIsEmptyCommand -> filterIsEmpty,
-    FilterIsNotEmptyCommand -> filterIsNotEmpty,
+    FilterWithOperatorCommand -> filterWithOperatorPrint,
+    FilterIsEmptyCommand -> filterIsEmptyPrint,
+    FilterIsNotEmptyCommand -> filterIsNotEmptyPrint,
     Exit -> (_ => exit()), // Assuming exit takes no arguments
     Help -> (_ => help()), // Assuming help takes no arguments
-    Import -> importFromFile
+    Import -> importFromFile,
+    Export -> exportFromFile
   )
+
   private var _table: Table = new Table
 
   def start(): Unit = {
@@ -62,17 +64,16 @@ class TableManager {
     _printManager.considerPrintType(_table.getTable, args)
   }
 
-
-  private def filterWithOperator(args: List[String]): Unit = {
-    _printManager.filterWithOperator(_table.getTable, args)
+  private def filterWithOperatorPrint(args: List[String]): Unit = {
+    _printManager.filterTablePrint(_table.getTable, args, WithOperator)
   }
 
-  private def filterIsEmpty(args: List[String]): Unit = {
-    _printManager.filterIsEmpty(_table.getTable, args)
+  private def filterIsEmptyPrint(args: List[String]): Unit = {
+    _printManager.filterTablePrint(_table.getTable, args, IsEmpty)
   }
 
-  private def filterIsNotEmpty(args: List[String]): Unit = {
-    _printManager.filterIsNotEmpty(_table.getTable, args)
+  private def filterIsNotEmptyPrint(args: List[String]): Unit = {
+    _printManager.filterTablePrint(_table.getTable, args, IsNotEmpty)
   }
 
   private def exit(): Unit = {
@@ -103,7 +104,6 @@ class TableManager {
     _table.createTableWithHeaderAndRows(header, rows)
   }
 
-
   private def extractHeaderAndRows(strings: Array[String], maybeString: Option[String]): (Array[String], scala.collection.mutable.Map[Int, List[String]]) = {
     val separator = maybeString.getOrElse(",")
     val header = strings.head.split(separator)
@@ -120,6 +120,24 @@ class TableManager {
     if (!file.exists) {
       throw new IllegalArgumentException("File does not exist")
     }
+  }
+
+  private def exportFromFile(args: List[String]): Unit = {
+    if (args.length < 1) {
+      throw new IllegalArgumentException("Invalid number of arguments for Export command")
+    }
+    val filename = args.head
+    val separator = if (args.contains(SeparatorFlag.name)) {
+      Some(args(args.indexOf(SeparatorFlag.name) + 1))
+    } else {
+      None
+    }
+
+    val exportString = _printManager.exportString(_table.getTable, args)
+
+    val file = new java.io.PrintWriter(filename)
+    file.write(exportString)
+    file.close()
   }
 
   private def help(): Unit = {
