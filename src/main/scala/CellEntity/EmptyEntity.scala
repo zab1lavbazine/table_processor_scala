@@ -32,7 +32,7 @@ class EmptyEntity extends CellEntity(Emp) {
   }
 
   override def getContent: Any = {
-    throw new UnsupportedOperationException(s"Get content is not supported for ${this.getEntityType.toString}")
+    null
   }
 
   override def updateContent(newContent: Any): Unit = {

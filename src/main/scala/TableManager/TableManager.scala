@@ -61,19 +61,23 @@ class TableManager {
   }
 
   private def printTable(args: List[String]): Unit = {
-    _printManager.considerPrintType(_table.getTable, args)
+    val tableString = _printManager.printTable(_table.getTable, args)
+    println(tableString)
   }
 
   private def filterWithOperatorPrint(args: List[String]): Unit = {
-    _printManager.filterTablePrint(_table.getTable, args, WithOperator)
+    val tableString = _printManager.filterTable(_table.getTable, WithOperator, args)
+    println(tableString)
   }
 
   private def filterIsEmptyPrint(args: List[String]): Unit = {
-    _printManager.filterTablePrint(_table.getTable, args, IsEmpty)
+    val tableString = _printManager.filterTable(_table.getTable, IsEmpty, args)
+    println(tableString)
   }
 
   private def filterIsNotEmptyPrint(args: List[String]): Unit = {
-    _printManager.filterTablePrint(_table.getTable, args, IsNotEmpty)
+    val tableString = _printManager.filterTable(_table.getTable, IsNotEmpty, args)
+    println(tableString)
   }
 
   private def exit(): Unit = {
@@ -127,13 +131,8 @@ class TableManager {
       throw new IllegalArgumentException("Invalid number of arguments for Export command")
     }
     val filename = args.head
-    val separator = if (args.contains(SeparatorFlag.name)) {
-      Some(args(args.indexOf(SeparatorFlag.name) + 1))
-    } else {
-      None
-    }
 
-    val exportString = _printManager.exportString(_table.getTable, args)
+    val exportString = _printManager.exportTable(_table.getTable, args)
 
     val file = new java.io.PrintWriter(filename)
     file.write(exportString)
