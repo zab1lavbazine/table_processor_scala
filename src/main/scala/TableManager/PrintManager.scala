@@ -26,17 +26,18 @@ object PrintManager {
       row.map(_.getContent.toString).mkString(",")
     }.mkString("\n")
     if (headerFlag) {
-      val header = makeCsvHeader(from, table.length)
+      val header = makeCsvHeader(from, table)
       s"$header\n$rows"
     } else {
       rows
     }
   }
 
-  private def makeCsvHeader(fromIndex: Int, untilIndex: Int): String = {
-    val headers = (fromIndex until untilIndex).map(i => ('A' + i).toChar).mkString(",")
-    s"$headers"
-  }
+ private def makeCsvHeader(fromIndex: Int, table: Array[Array[Cell]]): String = {
+  val numColumns = table.headOption.map(_.length).getOrElse(0) // Get the number of columns
+  val headers = (fromIndex until numColumns).map(i => ('A' + i).toChar).mkString(",")
+  s"$headers"
+}
 
   // making Markdown format for the table
   private def makeMarkDownFormat(table: Array[Array[Cell]], headerFlag: Boolean, from: Int = 0): String = {
@@ -44,7 +45,7 @@ object PrintManager {
       row.slice(from, table.length).map(cell => cell.getContent.toString).mkString(" | ")
     }.map(row => s"| $row |").mkString("\n")
     if (headerFlag) {
-      val header = makeMarkdownHeader(from, table.length)
+      val header = makeMarkdownHeader(from, table)
       s"$header\n$rows"
     } else {
       rows
@@ -52,10 +53,11 @@ object PrintManager {
   }
 
   // making header for the table
-  private def makeMarkdownHeader(fromIndex: Int, untilIndex: Int): String = {
-    val headers = (fromIndex until untilIndex).map(i => ('A' + i).toChar).mkString(" | ")
-    s"| $headers |\n|" + "---|" * (untilIndex - fromIndex)
-  }
+private def makeMarkdownHeader(fromIndex: Int, table: Array[Array[Cell]]): String = {
+  val numColumns = table.headOption.map(_.length).getOrElse(0) // Get the number of columns
+  val headers = (fromIndex until numColumns).map(i => ('A' + i).toChar).mkString(" | ")
+  s"| $headers |\n|" + "---|" * (numColumns - fromIndex)
+}
 
   def filterTable(table: Array[Array[Cell]], filterType: FilterType, args: List[String]): String = {
     val headerFlag = args.contains(HeaderFlag.name)
@@ -129,7 +131,7 @@ object PrintManager {
     }.mkString("\n")
 
     if (headerFlag) {
-      val header = makeCsvHeader(0, table.length)
+      val header = makeCsvHeader(0, table)
       s"$header\n$rows"
     } else {
       rows
