@@ -45,6 +45,8 @@ object Commands {
     FilterWithOperatorCommand,
     FilterIsEmptyCommand,
     FilterIsNotEmptyCommand,
+    Import,
+    Export,
     Exit,
     Help
   )
@@ -121,16 +123,16 @@ case object PrintTable extends CommandType {
 
 case object Export extends CommandType {
   val name = "--export"
-  val pattern: Regex = """--export\s+(.+)""".r
+  val pattern: Regex = """--export\s+([^\s]+)\s*(.*)""".r
 
   override def extractParams(input: String): Option[List[String]] = {
     pattern.findFirstMatchIn(input).map { matched =>
-      // Extract the filename
       val filename = matched.group(1)
+      val restOfInput = matched.group(2)
 
-      // Extract flags separately
+      // Extract any flags present in the rest of the input
       val flags = Flags.flagList.flatMap { flag =>
-        if (input.contains(flag.name)) Some(flag.name) else None
+        if (restOfInput.contains(flag.name)) Some(flag.name) else None
       }
 
       // Return the filename along with any flags
@@ -138,6 +140,7 @@ case object Export extends CommandType {
     }
   }
 }
+
 
 case object AddCellCommand extends CommandType {
   val name = "--add-cell"

@@ -110,11 +110,27 @@ class TableManager {
 
   private def extractHeaderAndRows(strings: Array[String], maybeString: Option[String]): (Array[String], scala.collection.mutable.Map[Int, List[String]]) = {
     val separator = maybeString.getOrElse(",")
-    val header = strings.head.split(separator)
+    // check if file has header
+  val header = {
+    val firstRow = strings.head.split(separator)
+    if (firstRow.forall(_.matches("[A-Z]+"))) firstRow // Assume it's a header if all values are alphabetic (e.g., A, B, C)
+    else (1 to firstRow.length).map(i => ('A' + (i - 1)).toChar.toString).toArray
+  }
+
+  // getting the rows from the file
     val rows = scala.collection.mutable.Map[Int, List[String]]()
     for (i <- 1 until strings.length) {
       val row = strings(i).split(separator).toList
-      rows += (i -> row)
+      val rowNumber = row.head.toInt
+      val rowData = row.tail
+
+      val fullRowData = if (rowData.length < header.length) {
+        rowData ++ Array.fill(header.length - rowData.length)("")
+      } else {
+        rowData
+      }
+
+      rows += (rowNumber -> fullRowData)
     }
     (header, rows)
   }
