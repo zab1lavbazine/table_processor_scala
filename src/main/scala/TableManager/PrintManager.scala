@@ -33,11 +33,11 @@ object PrintManager {
     }
   }
 
- private def makeCsvHeader(fromIndex: Int, table: Array[Array[Cell]]): String = {
-  val numColumns = table.headOption.map(_.length).getOrElse(0) // Get the number of columns
-  val headers = (fromIndex until numColumns).map(i => ('A' + i).toChar).mkString(",")
-  s"$headers"
-}
+  private def makeCsvHeader(fromIndex: Int, table: Array[Array[Cell]]): String = {
+    val numColumns = table.headOption.map(_.length).getOrElse(0) // Get the number of columns
+    val headers = (fromIndex until numColumns).map(i => ('A' + i).toChar).mkString(",")
+    s"$headers"
+  }
 
   // making Markdown format for the table
   private def makeMarkDownFormat(table: Array[Array[Cell]], headerFlag: Boolean, from: Int = 0): String = {
@@ -53,11 +53,11 @@ object PrintManager {
   }
 
   // making header for the table
-private def makeMarkdownHeader(fromIndex: Int, table: Array[Array[Cell]]): String = {
-  val numColumns = table.headOption.map(_.length).getOrElse(0) // Get the number of columns
-  val headers = (fromIndex until numColumns).map(i => ('A' + i).toChar).mkString(" | ")
-  s"| $headers |\n|" + "---|" * (numColumns - fromIndex)
-}
+  private def makeMarkdownHeader(fromIndex: Int, table: Array[Array[Cell]]): String = {
+    val numColumns = table.headOption.map(_.length).getOrElse(0) // Get the number of columns
+    val headers = (fromIndex until numColumns).map(i => ('A' + i).toChar).mkString(" | ")
+    s"| $headers |\n|" + "---|" * (numColumns - fromIndex)
+  }
 
   def filterTable(table: Array[Array[Cell]], filterType: FilterType, args: List[String]): String = {
     val headerFlag = args.contains(HeaderFlag.name)

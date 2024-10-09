@@ -3,28 +3,38 @@ package TableManager
 import scala.util.matching.Regex
 
 sealed trait CommandType {
+  // List of supported flags for the command
+  val supportedFlags: List[CommandFlag] = List()
+
   def name: String
 
   def pattern: Regex // for command matching
 
   def extractParams(input: String): Option[List[String]] = {
-    pattern.findFirstMatchIn(input).map {
-      matched => matched.subgroups
+    pattern.findFirstMatchIn(input).map { matched =>
+
+      val params = matched.subgroups
+
+      val flags = extractFlags(input)
+
+      params ++ flags
+
+    }
+  }
+
+  protected def extractFlags(input: String): List[String] = {
+    Flags.flagList.flatMap { flag =>
+      flag.pattern.findFirstMatchIn(input).map(_ => flag.name)
     }
   }
 }
 
-
 sealed trait CommandFlag {
+  // name of the flag
   def name: String
 
-  def extractParams(input: String): Option[List[String]] = {
-    pattern.findFirstMatchIn(input).map {
-      matched => matched.subgroups
-    }
-  }
-
-  def pattern: Regex = s"\\s*($name)".r
+  // regex pattern for the flag
+  def pattern: Regex
 }
 
 object Flags {
@@ -32,7 +42,8 @@ object Flags {
     MarkdownFlag,
     CsvFlag,
     HeaderFlag,
-    SeparatorFlag
+    SeparatorFlag,
+    FilterOperators
   )
 }
 
@@ -95,47 +106,37 @@ object Commands {
 
 case object CreateTable extends CommandType {
   val name = "--create-table"
-  val pattern: Regex = """--create-table\s+(\d+)\s+(\d+)""".r
+  val pattern: Regex = """--create-table\s+(?<rows>\d+)\s+(?<columns>\d+)""".r
 }
 
 case object RemoveCell extends CommandType {
   val name = "--remove-cell"
-  val pattern: Regex = """--remove-cell\s+([A-Z]+\d+)""".r
+  val pattern: Regex = """--remove-cell\s+(?<position>[A-Z]+\d+)""".r
 }
 
+
 case object PrintTable extends CommandType {
+  // list of supported flags for the command
+  override val supportedFlags: List[CommandFlag] = List(MarkdownFlag, CsvFlag, HeaderFlag, SeparatorFlag)
   val name = "--print-table"
   val pattern: Regex = """--print-table.*""".r // match for the basic command
 
-
   override def extractParams(input: String): Option[List[String]] = {
-    pattern.findFirstMatchIn(input).map { matched =>
-      // Extract flags separately
-      val flags = Flags.flagList.flatMap { flag =>
-        if (input.contains(flag.name)) Some(flag.name) else None
-      }
-      flags
+    pattern.findFirstMatchIn(input).map { _ =>
+      extractFlags(input) // Use the helper method to get flags
     }
   }
-
 }
 
 
 case object Export extends CommandType {
   val name = "--export"
-  val pattern: Regex = """--export\s+([^\s]+)\s*(.*)""".r
+  val pattern: Regex = """--export\s+(?<filename>[^\s]+)\s*(?<flags>.*)""".r
 
   override def extractParams(input: String): Option[List[String]] = {
     pattern.findFirstMatchIn(input).map { matched =>
-      val filename = matched.group(1)
-      val restOfInput = matched.group(2)
-
-      // Extract any flags present in the rest of the input
-      val flags = Flags.flagList.flatMap { flag =>
-        if (restOfInput.contains(flag.name)) Some(flag.name) else None
-      }
-
-      // Return the filename along with any flags
+      val filename = matched.group("filename")
+      val flags = extractFlags(matched.group("flags")) // Extract flags from rest of input
       List(filename) ++ flags
     }
   }
@@ -144,76 +145,56 @@ case object Export extends CommandType {
 
 case object AddCellCommand extends CommandType {
   val name = "--add-cell"
-  val pattern: Regex = """--add-cell\s+([A-Z]+\d+)\s*=\s*(.*)""".r
+  val pattern: Regex = """--add-cell\s+(?<position>[A-Z]+\d+)\s*=\s*(?<formula>.*)""".r
 }
+
 
 case object FilterWithOperatorCommand extends CommandType {
   override val name: String = "--filter"
-  override val pattern: Regex = """--filter\s+([A-Z])\s*(==|!=|>|<|>=|<=)\s*(.*).*""".r
+  override val pattern: Regex = """--filter\s+(?<column>[A-Z])\s*(?<operator>==|!=|>|<|>=|<=)\s*(?<value>.*)""".r
 
+  override val supportedFlags: List[CommandFlag] = List(FilterOperators, HeaderFlag, CsvFlag, MarkdownFlag)
 
   override def extractParams(input: String): Option[List[String]] = {
-    // First, match the command itself
     pattern.findFirstMatchIn(input).map { matched =>
-      // Extract the basic parameters
-      val column = matched.group(1)
-      val operator = matched.group(2)
-      val value = matched.group(3)
+      val column = matched.group("column")
+      val operator = matched.group("operator")
+      val value = matched.group("value")
 
-      // Extract flags separately
-      val flags = Flags.flagList.flatMap { flag =>
-        if (input.contains(flag.name)) Some(flag.name) else None
-      }
-
-      // Return the basic parameters along with any flags
+      val flags = extractFlags(input) // Extract flags
       List(column, operator, value) ++ flags
     }
   }
-
 }
 
 case object FilterIsEmptyCommand extends CommandType {
   override val name: String = "--filter-is-empty"
-  override val pattern: Regex = """--filter-is-empty\s+([A-Z])""".r
+  override val pattern: Regex = """--filter-is-empty\s+(?<column>[A-Z])""".r
+
+  override val supportedFlags: List[CommandFlag] = List(HeaderFlag, FilterOperators, CsvFlag, MarkdownFlag)
 
   override def extractParams(input: String): Option[List[String]] = {
-    // First, match the command itself
     pattern.findFirstMatchIn(input).map { matched =>
-      // Extract the basic parameter (column)
-      val column = matched.group(1)
-
-      // Extract flags separately
-      val flags = Flags.flagList.flatMap { flag =>
-        if (input.contains(flag.name)) Some(flag.name) else None
-      }
-
-      // Return the column along with any flags
+      val column = matched.group("column")
+      val flags = extractFlags(input)
       List(column) ++ flags
     }
   }
-
 }
 
 case object FilterIsNotEmptyCommand extends CommandType {
   override val name: String = "--filter-is-not-empty"
-  override val pattern: Regex = """--filter-is-not-empty\s+([A-Z])""".r
+  override val pattern: Regex = """--filter-is-not-empty\s+(?<column>[A-Z])""".r
+
+  override val supportedFlags: List[CommandFlag] = List(HeaderFlag, FilterOperators, CsvFlag, MarkdownFlag)
 
   override def extractParams(input: String): Option[List[String]] = {
-    // First, match the command itself
     pattern.findFirstMatchIn(input).map { matched =>
-      // Extract the basic parameter (column)
-      val column = matched.group(1)
-
-      // Extract flags separately
-      val flags = Flags.flagList.flatMap { flag =>
-        if (input.contains(flag.name)) Some(flag.name) else None
-      }
-
-      // Return the column along with any flags
+      val column = matched.group("column")
+      val flags = extractFlags(input)
       List(column) ++ flags
     }
   }
-
 }
 
 case object Exit extends CommandType {
@@ -228,41 +209,46 @@ case object Help extends CommandType {
 
 case object Import extends CommandType {
   override val name: String = "--input-file"
-  override val pattern: Regex = """--input-file\s+(.+)""".r
+  override val pattern: Regex = """--input-file\s+(?<filename>.+)""".r
+
+  override val supportedFlags: List[CommandFlag] = List(SeparatorFlag, CsvFlag, HeaderFlag, MarkdownFlag)
 
   override def extractParams(input: String): Option[List[String]] = {
     pattern.findFirstMatchIn(input).map { matched =>
-      // Extract the filename
-      val filename = matched.group(1)
-
-      // Extract flags separately
-      val flags = Flags.flagList.flatMap { flag =>
-        if (input.contains(flag.name)) Some(flag.name) else None
-      }
-
-      // Return the filename along with any flags
+      val filename = matched.group("filename")
+      val flags = extractFlags(input)
       List(filename) ++ flags
     }
   }
 }
 
+
+
 // Flags------------------------------------------------------------
 
 case object MarkdownFlag extends CommandFlag {
   val name = "--md"
+  val pattern: Regex = s"\\s*($name)".r
 }
 
+case object FilterOperators extends CommandFlag {
+  val name = "--filter-operators"
+  val pattern: Regex = """\s*(==|!=|>=|<=|>|<)\s*""".r
+}
 
 case object SeparatorFlag extends CommandFlag {
   val name = "--separator"
+  val pattern: Regex = s"\\s*($name)\\s+(\\S+)".r
 }
 
 case object CsvFlag extends CommandFlag {
   val name = "--csv"
+  val pattern: Regex = s"\\s*($name)".r
 }
 
 case object HeaderFlag extends CommandFlag {
   val name = "--header"
+  val pattern: Regex = s"\\s*($name)".r
 }
 
 
