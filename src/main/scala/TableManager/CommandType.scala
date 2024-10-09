@@ -151,7 +151,7 @@ case object AddCellCommand extends CommandType {
 
 case object FilterWithOperatorCommand extends CommandType {
   override val name: String = "--filter"
-  override val pattern: Regex = """--filter\s+(?<column>[A-Z])\s*(?<operator>==|!=|>|<|>=|<=)\s*(?<value>.*)""".r
+  override val pattern: Regex = """--filter\s+(?<column>[A-Z])\s+(?<operator>==|!=|>|<|>=|<=)\s+(?<value>[^\s]+)(.*)""".r
 
   override val supportedFlags: List[CommandFlag] = List(FilterOperators, HeaderFlag, CsvFlag, MarkdownFlag)
 
@@ -159,9 +159,12 @@ case object FilterWithOperatorCommand extends CommandType {
     pattern.findFirstMatchIn(input).map { matched =>
       val column = matched.group("column")
       val operator = matched.group("operator")
-      val value = matched.group("value")
+      val value = matched.group("value").trim
 
-      val flags = extractFlags(input) // Extract flags
+      // Make sure flags are not included in the value
+      val remainingInput = matched.group(4).trim
+      val flags = extractFlags(remainingInput) // Extract flags from remaining input
+
       List(column, operator, value) ++ flags
     }
   }
