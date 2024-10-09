@@ -1,146 +1,140 @@
 package TableManager
 
-
 import Cell.Cell
+import CellEntity.{EmptyEntity, NumberEntity}
+import Table.TableGraph.{FilterType, IsEmpty, IsNotEmpty, WithOperator}
 
 object PrintManager {
-  def printDebugTable(table: Array[Array[Cell]]): Unit = {
-    for (row <- table) {
-      println(row.mkString(", "))
-    }
-  }
 
-  def filterIsNotEmpty(table: Array[Array[Cell]], args: List[String]): Unit = {
-    val hasHeader = args.contains(HeaderFlag.name)
-    val column = args.head // Assuming the first argument is the column letter
-    val colIndex = column.head - 'A' // Convert column letter to index (A -> 0, B -> 1, ...)
 
-    // Print only the filtered rows for the specified column
-    val predicateIsNotEmpty: Cell => Boolean = cell => cell.getContent.toString.nonEmpty
-    printFilteredColumn(table, colIndex, predicateIsNotEmpty, hasHeader) // Pass true if you want to include the header
-  }
+  def printTable(table: Array[Array[Cell]], args: List[String]): String = {
+    val headerFlag = args.contains(HeaderFlag.name)
+    val markdownFlag = args.contains(MarkdownFlag.name)
+    val csvFlag = args.contains(CsvFlag.name)
 
-  def considerPrintType(array: Array[Array[Cell]], args: List[String]): Unit = {
-    val hasMarkdownFlag = args.contains(MarkdownFlag.name)
-    val hasCsvFlag = args.contains(CsvFlag.name)
-    val hasHeaderFlag = args.contains(HeaderFlag.name)
-
-    if (hasCsvFlag) {
-      printTableCsv(array, hasHeaderFlag)
-    } else if (hasMarkdownFlag) {
-      printTableMarkdown(array, hasHeaderFlag)
+    // consider using a match statement here
+    if (csvFlag) {
+      makeCsvFormat(table, headerFlag)
     } else {
-      // Default behavior if no flags are provided
-      printTableDefault(array, hasHeaderFlag)
+      makeMarkDownFormat(table, headerFlag)
     }
   }
 
-  // default print table with md format
-  def printTableDefault(table: Array[Array[Cell]], includeHeader: Boolean): Unit = {
-    if (includeHeader) printHeader(table.length)
-    val rows = table.length
-    val cols = table(0).length
-
-    // Iterate over each row, convert the content of each cell to a string, and format it in Markdown table row format
-    for (rowIdx <- 0 until rows) {
-      val rowContent = (0 until cols).map { colIdx =>
-        table(rowIdx)(colIdx).getContent.toString
-      }.mkString(" | ")
-
-      println(s"| $rowContent |")
+  // making csv format for the table
+  private def makeCsvFormat(table: Array[Array[Cell]], headerFlag: Boolean, from: Int = 0): String = {
+    val rows = table.map { row =>
+      row.map(_.getContent.toString).mkString(",")
+    }.mkString("\n")
+    if (headerFlag) {
+      val header = makeCsvHeader(from, table)
+      s"$header\n$rows"
+    } else {
+      rows
     }
   }
 
-  private def printTableMarkdown(table: Array[Array[Cell]], includeHeader: Boolean): Unit = {
-    if (includeHeader) printHeader(table.length)
+  private def makeCsvHeader(fromIndex: Int, table: Array[Array[Cell]]): String = {
+    val numColumns = table.headOption.map(_.length).getOrElse(0) // Get the number of columns
+    val headers = (fromIndex until numColumns).map(i => ('A' + i).toChar).mkString(",")
+    s"$headers"
+  }
 
-    for (rowIdx <- 1 until table.length) { // Start from 1 to skip header row if included
-      val rowContent = table(rowIdx).indices.map { colIdx =>
-        table(rowIdx)(colIdx).getContent.toString
-      }.mkString(" | ")
-      println(s"| $rowContent |")
+  // making Markdown format for the table
+  private def makeMarkDownFormat(table: Array[Array[Cell]], headerFlag: Boolean, from: Int = 0): String = {
+    val rows = table.map { row =>
+      row.slice(from, table.length).map(cell => cell.getContent.toString).mkString(" | ")
+    }.map(row => s"| $row |").mkString("\n")
+    if (headerFlag) {
+      val header = makeMarkdownHeader(from, table)
+      s"$header\n$rows"
+    } else {
+      rows
     }
   }
 
-  private def printHeader(colCount: Int): Unit = {
-    // Generate alphabetic headers (A, B, C, ...)
-    val headers = (0 until colCount).map(i => ('A' + i).toChar).mkString(" | ")
-    println(s"| $headers |")
-    println("|" + "---|" * colCount) // Print separator line
+  // making header for the table
+  private def makeMarkdownHeader(fromIndex: Int, table: Array[Array[Cell]]): String = {
+    val numColumns = table.headOption.map(_.length).getOrElse(0) // Get the number of columns
+    val headers = (fromIndex until numColumns).map(i => ('A' + i).toChar).mkString(" | ")
+    s"| $headers |\n|" + "---|" * (numColumns - fromIndex)
   }
 
-  private def printTableCsv(table: Array[Array[Cell]], includeHeader: Boolean): Unit = {
-    if (includeHeader) {
-      val headers = table(0).indices.map(i => ('A' + i).toChar).mkString(", ")
-      println(headers)
-    }
+  def filterTable(table: Array[Array[Cell]], filterType: FilterType, args: List[String]): String = {
+    val headerFlag = args.contains(HeaderFlag.name)
+    val markdownFlag = args.contains(MarkdownFlag.name)
+    val csvFlag = args.contains(CsvFlag.name)
 
-    for (rowIdx <- 1 until table.length) { // Start from 1 to skip header row if included
-      val rowContent = table(rowIdx).indices.map { colIdx =>
-        table(rowIdx)(colIdx).getContent.toString
-      }.mkString(", ")
-      println(rowContent)
+    val column = args.head
+    val colIndex = column.head - 'A'
+
+    // Get the predicate filter for filtering the table
+    val predicate = getPredicateFilter(filterType, args(1), args(2))
+
+    // Filter the table rows based on the predicate for the given column
+    val filteredRows = table.filter(row => predicate(row(colIndex)))
+
+    // Project only the specific column from each filtered row
+    val filteredColumn = filteredRows.map(row => Array(row(colIndex)))
+
+    // Output the filtered column in the specified format
+    if (csvFlag) {
+      makeCsvFormat(filteredColumn, headerFlag)
+    } else if (markdownFlag || !csvFlag) {
+      makeMarkDownFormat(filteredColumn, headerFlag)
+    } else {
+      ""
     }
   }
 
-  def filterIsEmpty(table: Array[Array[Cell]], args: List[String]): Unit = {
-    val hasHeader = args.contains(HeaderFlag.name)
-    val column = args.head // Assuming the first argument is the column letter
-    val colIndex = column.head - 'A' // Convert column letter to index (A -> 0, B -> 1, ...)
 
-    // Print only the filtered rows for the specified column
-    val predicateIsEmpty: Cell => Boolean = cell => cell.getContent.toString.isEmpty
-    printFilteredColumn(table, colIndex, predicateIsEmpty, hasHeader) // Pass true if you want to include the header
-  }
-
-  private def printFilteredColumn(
-                                   table: Array[Array[Cell]],
-                                   columnIndex: Int,
-                                   predicate: Cell => Boolean,
-                                   includeHeader: Boolean = false): Unit = {
-    if (includeHeader) {
-      // Print the header for the specified column
-      println(s"| ${('A' + columnIndex).toChar} |")
-      println("| --- |") // Print separator line
-    }
-
-    // Iterate through the table and print the specified column only
-    for (row <- table.drop(if (includeHeader) 1 else 0)) { // Skip header if included
-      row.lift(columnIndex).foreach { cell =>
-        if (predicate(cell)) {
-          println(s"| ${cell.getContent} |")
+  private def getPredicateFilter(filterType: FilterType, operator: String = null, value: String = null): Cell => Boolean = {
+    filterType match {
+      case IsEmpty => (cell: Cell) => cell.getContent.isEmpty
+      case IsNotEmpty => (cell: Cell) => !cell.getContent.isEmpty
+      case WithOperator => {
+        operator match {
+          case "==" => (cell: Cell) => cell.getContent.toString == value
+          case "!=" => (cell: Cell) => cell.getContent.toString != value
+          case ">" => (cell: Cell) => cell.getContent.toString > value
+          case "<" => (cell: Cell) => cell.getContent.toString < value
+          case ">=" => (cell: Cell) => cell.getContent.toString >= value
+          case "<=" => (cell: Cell) => cell.getContent.toString <= value
+          case _ => throw new IllegalArgumentException("Invalid operator")
         }
       }
     }
   }
 
-  def filterWithOperator(table: Array[Array[Cell]], args: List[String]): Unit = {
-    val hasHeader = args.contains(HeaderFlag.name)
-    val column = args.head // Assuming the first argument is the column letter
-    val operator = args(1)
-    val value = args(2)
-    val colIndex = column.head - 'A' // Convert column letter to index (A -> 0, B -> 1, ...)
+  def exportTable(table: Array[Array[Cell]], args: List[String]): String = {
+    val headerFlag = args.contains(HeaderFlag.name)
+    val markdownFlag = args.contains(MarkdownFlag.name)
+    val csvFlag = args.contains(CsvFlag.name)
+    // get the separator flag from the arguments
+    val separatorFlag = args.indexOf(SeparatorFlag.name)
+    val separator = if (separatorFlag != -1) {
+      Some(args(separatorFlag + 1))
+    } else {
+      None
+    }
 
-    // Define a map of operators to their corresponding functions
-    val operatorMap: Map[String, (String, String) => Boolean] = Map(
-      "==" -> (_ == _),
-      "!=" -> (_ != _),
-      ">" -> (_ > _),
-      "<" -> (_ < _),
-      ">=" -> (_ >= _),
-      "<=" -> (_ <= _)
-    )
-
-    // Get the comparison function from the map
-    val compare: (String, String) => Boolean = operatorMap.getOrElse(operator,
-      throw new IllegalArgumentException(s"Invalid operator: $operator")
-    )
-
-    // Create the predicate using the retrieved comparison function
-    val predicate: Cell => Boolean = cell => compare(cell.getContent.toString, value)
-
-    printFilteredColumn(table, colIndex, predicate, hasHeader)
+    // consider using a match statement here
+    withSeparator(table, headerFlag, separator)
   }
 
+  private def withSeparator(table: Array[Array[Cell]], headerFlag: Boolean, separator: Option[String]): String = {
+    // get the separator and use it
+    val separatorString = separator.getOrElse(" | ")
+    val rows = table.map { row =>
+      row.map(_.getContent.toString).mkString(separatorString)
+    }.map { row =>
+      s"$separatorString $row $separatorString"
+    }.mkString("\n")
 
+    if (headerFlag) {
+      val header = makeCsvHeader(0, table)
+      s"$header\n$rows"
+    } else {
+      rows
+    }
+  }
 }

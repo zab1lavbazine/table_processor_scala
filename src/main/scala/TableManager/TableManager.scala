@@ -22,13 +22,15 @@ class TableManager {
     RemoveCell -> removeCell,
     PrintTable -> printTable,
     AddCellCommand -> addCell,
-    FilterWithOperatorCommand -> filterWithOperator,
-    FilterIsEmptyCommand -> filterIsEmpty,
-    FilterIsNotEmptyCommand -> filterIsNotEmpty,
+    FilterWithOperatorCommand -> filterWithOperatorPrint,
+    FilterIsEmptyCommand -> filterIsEmptyPrint,
+    FilterIsNotEmptyCommand -> filterIsNotEmptyPrint,
     Exit -> (_ => exit()), // Assuming exit takes no arguments
     Help -> (_ => help()), // Assuming help takes no arguments
-    Import -> importFromFile
+    Import -> importFromFile,
+    Export -> exportFromFile
   )
+
   private var _table: Table = new Table
 
   def start(): Unit = {
@@ -59,20 +61,23 @@ class TableManager {
   }
 
   private def printTable(args: List[String]): Unit = {
-    _printManager.considerPrintType(_table.getTable, args)
+    val tableString = _printManager.printTable(_table.getTable, args)
+    println(tableString)
   }
 
-
-  private def filterWithOperator(args: List[String]): Unit = {
-    _printManager.filterWithOperator(_table.getTable, args)
+  private def filterWithOperatorPrint(args: List[String]): Unit = {
+    val tableString = _printManager.filterTable(_table.getTable, WithOperator, args)
+    println(tableString)
   }
 
-  private def filterIsEmpty(args: List[String]): Unit = {
-    _printManager.filterIsEmpty(_table.getTable, args)
+  private def filterIsEmptyPrint(args: List[String]): Unit = {
+    val tableString = _printManager.filterTable(_table.getTable, IsEmpty, args)
+    println(tableString)
   }
 
-  private def filterIsNotEmpty(args: List[String]): Unit = {
-    _printManager.filterIsNotEmpty(_table.getTable, args)
+  private def filterIsNotEmptyPrint(args: List[String]): Unit = {
+    val tableString = _printManager.filterTable(_table.getTable, IsNotEmpty, args)
+    println(tableString)
   }
 
   private def exit(): Unit = {
@@ -103,14 +108,29 @@ class TableManager {
     _table.createTableWithHeaderAndRows(header, rows)
   }
 
-
   private def extractHeaderAndRows(strings: Array[String], maybeString: Option[String]): (Array[String], scala.collection.mutable.Map[Int, List[String]]) = {
     val separator = maybeString.getOrElse(",")
-    val header = strings.head.split(separator)
+    // check if file has header
+  val header = {
+    val firstRow = strings.head.split(separator)
+    if (firstRow.forall(_.matches("[A-Z]+"))) firstRow // Assume it's a header if all values are alphabetic (e.g., A, B, C)
+    else (1 to firstRow.length).map(i => ('A' + (i - 1)).toChar.toString).toArray
+  }
+
+  // getting the rows from the file
     val rows = scala.collection.mutable.Map[Int, List[String]]()
     for (i <- 1 until strings.length) {
       val row = strings(i).split(separator).toList
-      rows += (i -> row)
+      val rowNumber = row.head.toInt
+      val rowData = row.tail
+
+      val fullRowData = if (rowData.length < header.length) {
+        rowData ++ Array.fill(header.length - rowData.length)("")
+      } else {
+        rowData
+      }
+
+      rows += (rowNumber -> fullRowData)
     }
     (header, rows)
   }
@@ -120,6 +140,19 @@ class TableManager {
     if (!file.exists) {
       throw new IllegalArgumentException("File does not exist")
     }
+  }
+
+  private def exportFromFile(args: List[String]): Unit = {
+    if (args.length < 1) {
+      throw new IllegalArgumentException("Invalid number of arguments for Export command")
+    }
+    val filename = args.head
+
+    val exportString = _printManager.exportTable(_table.getTable, args)
+
+    val file = new java.io.PrintWriter(filename)
+    file.write(exportString)
+    file.close()
   }
 
   private def help(): Unit = {
