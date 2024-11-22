@@ -37,7 +37,7 @@ test-project:
 coverage-report:
   stage: coverage
   image: hseeberger/scala-sbt:11.0.6_1.3.9_2.12.10
- only:
+  only:
     - main
   dependencies:
     - test-project
