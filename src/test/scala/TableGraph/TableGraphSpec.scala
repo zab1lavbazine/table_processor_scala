@@ -4,7 +4,7 @@ import Table.TableGraph.TableGraph
 import org.scalacheck.Prop.forAll
 import org.scalacheck.Properties
 
-object TableGraphSpec extends Properties("TableGraph") {
+class TableGraphSpec extends Properties("TableGraph") {
 
   object IdFactory {
     private var counter = 0

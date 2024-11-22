@@ -3,7 +3,7 @@ package CellEntity
 import org.scalacheck.Prop.forAll
 import org.scalacheck.{Prop, Properties}
 
-object CellEntitySpec extends Properties("CellEntity") {
+class CellEntitySpec extends Properties("CellEntity") {
 
 
   // Test equality of two NumberEntity instances with the same content

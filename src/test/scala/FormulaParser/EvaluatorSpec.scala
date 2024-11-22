@@ -6,7 +6,7 @@ import Table.Table
 import _root_.Table.TableGraph.TableGraph
 import org.scalacheck.Properties
 
-case object EvaluatorSpec extends Properties("Evaluator") {
+class EvaluatorSpec extends Properties("Evaluator") {
 
   property("evaluate") = {
     val evaluator = Evaluator

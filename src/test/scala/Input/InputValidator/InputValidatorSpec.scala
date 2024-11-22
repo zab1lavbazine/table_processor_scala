@@ -3,7 +3,7 @@ package Input.InputValidator
 import TableManager.{AddCellCommand, CreateTable, FilterWithOperatorCommand, InputValidator, PrintTable, RemoveCell}
 import org.scalacheck.Properties
 
-case object InputValidatorSpec extends Properties("InputValidator") {
+class InputValidatorSpec extends Properties("InputValidator") {
 
 
   property("determine command with input") = {

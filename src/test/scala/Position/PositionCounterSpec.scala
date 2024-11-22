@@ -3,7 +3,7 @@ package Position
 import Table.Position.PositionCounter
 import org.scalacheck.Properties
 
-object PositionCounterSpec extends Properties("PositionCounter"){
+class PositionCounterSpec extends Properties("PositionCounter"){
 
 
   property("countPosition should return correct position") = {

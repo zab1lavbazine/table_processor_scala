@@ -4,7 +4,7 @@ import Cell.Cell
 import CellEntity.NumberEntity
 import org.scalacheck.Properties
 
-case object TableSpec extends Properties("Table") {
+class TableSpec extends Properties("Table") {
 
 
   property("create table and insert cell") = {

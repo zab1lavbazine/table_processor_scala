@@ -3,7 +3,7 @@ package FormulaParser
 
 import org.scalacheck.Properties
 
-case object FormulaParserSpec extends Properties("FormulaParser") {
+class FormulaParserSpec extends Properties("FormulaParser") {
 
   property("parse") = {
     val formulaParser = FormulaParser

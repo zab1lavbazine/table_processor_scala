@@ -3,7 +3,7 @@ package Position
 import Table.Position.Position
 import org.scalacheck.Properties
 
-object PositionSpec extends Properties("Position") {
+class PositionSpec extends Properties("Position") {
 
   property("Position should be equal") = {
     val position1 = new Position(1, 1)

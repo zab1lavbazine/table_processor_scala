@@ -1,9 +1,9 @@
 package Cell
 
-import CellEntity.{NumberEntity, TextEntity}
+import CellEntity.{NumberEntity, TextEntity, EmptyEntity}
 import org.scalacheck.{Prop, Properties}
 
- case object CellSpec extends Properties("Cell") {
+ class CellSpec extends Properties("Cell") {
     property("Cell") = {
       val cell = new Cell
       cell.toString == "EMPTY"
@@ -55,5 +55,28 @@ import org.scalacheck.{Prop, Properties}
         // same id 
         cell1.setId(id2)
         cell1.equals(cell2) == true
+    }
+
+    property("Operations between different cells") = {
+        val numberCell = new Cell(new NumberEntity(4))
+        numberCell.setId("A1")
+        val textCell = new Cell(new TextEntity("hello world"))
+        textCell.setId("A2")
+        val emptyCell = new Cell(new EmptyEntity())
+        emptyCell.setId("A3")
+
+        val numberText = numberCell + textCell
+        numberText.toString() == "4hello world"
+
+        val error = try {
+            numberCell / textCell
+            false
+        } catch {
+            case _ : Exception => true
+        }
+
+
+        val textNumber = textCell + numberCell
+        textNumber.toString() == "hello world4"
     }
  }
