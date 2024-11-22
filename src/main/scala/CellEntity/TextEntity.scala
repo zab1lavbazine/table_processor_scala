@@ -37,4 +37,8 @@ class TextEntity(private var _content: String) extends CellEntity(Text) {
     case number: NumberEntity => _content.compareTo(number.getContent.toString)
     case _ => throwError(new UnsupportedOperationException("Comparison"), this, other)
   }
+
+
+
+
 }

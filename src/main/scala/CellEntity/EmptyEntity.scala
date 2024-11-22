@@ -28,12 +28,14 @@ class EmptyEntity extends CellEntity(Emp) {
 
   override def compare(other: CellEntity): Int = other match {
     case _: EmptyEntity => 0
+    case _: NumberEntity | _: TextEntity => -1 
     case _ => throwError(new UnsupportedOperationException("Comparison"), this, other)
   }
 
-  override def getContent: Any = {
-    null
+  override def getContent: String = {
+    ""
   }
+
 
   override def updateContent(newContent: Any): Unit = {
     throw new UnsupportedOperationException(s"Update content is not supported for ${this.getEntityType.toString}")

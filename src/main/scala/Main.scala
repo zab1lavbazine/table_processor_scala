@@ -14,7 +14,7 @@ object Main extends App {
   // tableManager.setCell("A2 / 10", "A3")
   // tableManager.setCell("A3 + 10", "A4")
   // tableManager.printDebug()
-  // tableManager.printTableMarkdown()
+//   tableManager.printTableMarkdown()
 
   //  try {
   //    tableManager.setCell("A2", "A1")

@@ -43,7 +43,7 @@ class TableManager {
         input = _inputManager.readInput()
         manageInputWithCommand(input)
       } catch {
-        case e: Exception => println(s"Error: ${e.getMessage}")
+        case e: Exception => println(s"Error: ${e.getMessage}, cause -> ${e.getCause}")
       }
     }
   }
