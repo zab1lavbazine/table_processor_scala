@@ -25,8 +25,6 @@ test-project:
     - build-project
   script:
     - sbt testOnly
-<<<<<<< HEAD
-=======
   artifacts:
     paths:
       - target/scala-*/scoverage-report
@@ -34,33 +32,21 @@ test-project:
       - target/scala-*/classes
     expire_in: 1 hour
 
->>>>>>> d3b4e0e (Fix: fixing scoverage report)
 
 
 coverage-report:
   stage: coverage
-<<<<<<< HEAD
-  script: 
-    - sbt clean coverage test coverageReport
-    - sbt coverageAggregate
-  only:
-    - main
-  artifacts:
-    paths:
-      - target/scala-*/scoverage-report
-    
-=======
   image: hseeberger/scala-sbt:11.0.6_1.3.9_2.12.10
-  script: 
-    - sbt coverageReport
-    - sbt coverageAggregate
-  only:
+ only:
     - main
   dependencies:
     - test-project
+  script: 
+    - sbt coverageReport
+    - sbt coverageAggregate
+ 
 
   artifacts:
     paths:
       - target/scala-*/scoverage-report
->>>>>>> d3b4e0e (Fix: fixing scoverage report)
     expire_in: 1 week
