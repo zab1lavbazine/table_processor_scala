@@ -1,0 +1,41 @@
+stages:
+  - build
+  - test
+  - coverage
+
+
+build-project:
+  stage: build
+  image: hseeberger/scala-sbt:11.0.6_1.3.9_2.12.10
+  script: 
+    - sbt clean compile
+  artifacts:
+    paths:
+      - target/scala-*/classes
+      - target/scala-*/test-classes
+      - target/scala-*/dependency
+    expire_in: 1 hour
+
+
+
+test-project:
+  stage: test
+  image: hseeberger/scala-sbt:11.0.6_1.3.9_2.12.10
+  dependencies:
+    - build-project
+  script:
+    - sbt testOnly
+
+
+coverage-report:
+  stage: coverage
+  script: 
+    - sbt clean coverage test coverageReport
+    - sbt coverageAggregate
+  only:
+    - main
+  artifacts:
+    paths:
+      - target/scala-*/scoverage-report
+    
+    expire_in: 1 week

@@ -52,4 +52,6 @@ class NumberEntity(private var _content: Double) extends CellEntity(Num) {
   }
 
 
+
+
 }

@@ -1,7 +1,7 @@
 package TableManager
 
 import Cell.Cell
-import CellEntity.{EmptyEntity, NumberEntity}
+import CellEntity.{EmptyEntity, NumberEntity, CellEntity, TextEntity}
 import Table.TableGraph.{FilterType, IsEmpty, IsNotEmpty, WithOperator}
 
 object PrintManager {
@@ -26,11 +26,13 @@ object PrintManager {
     val csvFlag = args.contains(CsvFlag.name)
 
     val column = args.head
-    val colIndex = column.head - 'A'
-    
+    val colIndex = column.head - 'A' 
 
-    // Get the predicate filter for filtering the table
-    val predicate = getPredicateFilter(filterType, args(1), args(2))
+    val operator = args.lift(1).getOrElse(null)
+    val value = args.lift(2).getOrElse(null)
+
+    val predicate = getPredicateFilter(filterType, operator, value)
+
     // Filter the table rows based on the predicate for the given column
     val filteredRows = table.filter(row => predicate(row(colIndex)))
 
@@ -48,7 +50,7 @@ object PrintManager {
   }
 
   // making csv format for the table
-  private def makeCsvFormat(table: Array[Array[Cell]], headerFlag: Boolean, from: Int = 0): String = {
+  private def makeCsvFormat(table: Array[Array[Cell]], headerFlag: Boolean = false, from: Int = 0): String = {
     val rows = table.map { row =>
       row.map(_.getContent.toString).mkString(",")
     }.mkString("\n")
@@ -67,7 +69,7 @@ object PrintManager {
   }
 
   // making Markdown format for the table
-  private def makeMarkDownFormat(table: Array[Array[Cell]], headerFlag: Boolean, from: Int = 0): String = {
+  private def makeMarkDownFormat(table: Array[Array[Cell]], headerFlag: Boolean = false, from: Int = 0): String = {
     val rows = table.map { row =>
       row.slice(from, table.length).map(cell => cell.getContent.toString).mkString(" | ")
     }.map(row => s"| $row |").mkString("\n")
@@ -87,20 +89,42 @@ object PrintManager {
   }
 
   private def getPredicateFilter(filterType: FilterType, operator: String = null, value: String = null): Cell => Boolean = {
+    try {
     filterType match {
       case IsEmpty => (cell: Cell) => cell.getContent.isEmpty
       case IsNotEmpty => (cell: Cell) => !cell.getContent.isEmpty
+
       case WithOperator => {
+        // determine cell entity for comparison
+      val cellEntityToCompare = determineCellEntityToCompare(value)
         operator match {
-          case "==" => (cell: Cell) => cell.getContent.toString == value
-          case "!=" => (cell: Cell) => cell.getContent.toString != value
-          case ">" => (cell: Cell) => cell.getContent.toString > value
-          case "<" => (cell: Cell) => cell.getContent.toString < value
-          case ">=" => (cell: Cell) => cell.getContent.toString >= value
-          case "<=" => (cell: Cell) => cell.getContent.toString <= value
+          case "==" => (cell: Cell) => cell.getContent.equalsTo(cellEntityToCompare)
+          case "!=" => (cell: Cell) => !cell.getContent.equalsTo(cellEntityToCompare)
+          case ">" => (cell: Cell) => cell.getContent.compare(cellEntityToCompare) > 0
+          case "<" => (cell: Cell) => cell.getContent.compare(cellEntityToCompare) < 0
+          case ">=" => (cell: Cell) => cell.getContent.compare(cellEntityToCompare) >= 0
+          case "<=" => (cell: Cell) => cell.getContent.compare(cellEntityToCompare) <= 0
           case _ => throw new IllegalArgumentException("Invalid operator")
         }
       }
+    }
+  } catch  {
+    case e: IllegalArgumentException =>
+      println(s"Invalid argument: ${e.getMessage}")
+      throw e // Re-throw to propagate the exception if needed
+    case e: Exception =>
+      println(s"Exception in the predicate choosing: ${e.getMessage} - Cause: ${e.getCause}")
+      throw e // Re-throw to propagate the exception
+  }
+}
+
+
+  private def determineCellEntityToCompare(value : String): CellEntity = {
+    return try {
+      new NumberEntity(value.toDouble)
+    } catch {
+      // if we have text there
+      case _: NumberFormatException => new TextEntity(value)
     }
   }
 

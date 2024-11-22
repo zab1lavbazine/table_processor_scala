@@ -19,7 +19,7 @@ abstract class CellEntity(private val entityType: CellEntityType) {
 
   def equalsTo(other: CellEntity): Boolean
 
-  def nonEmpty: Boolean = getContent match {
+  def nonEmpty: Boolean   = getContent match {
     case null => false
     case s: String => s.nonEmpty
     case _ => true
