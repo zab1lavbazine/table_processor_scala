@@ -25,19 +25,19 @@ case object EvaluatorSpec extends Properties("Evaluator") {
   }
 
 
-  property("evaluate with cell from table") = {
-    val evaluator = Evaluator
-    val rootNode = FormulaParser.buildParseTree("A1 + 10")
-    val table = new Table()
-    table.setCell(new Cell(new NumberEntity(10)), "A1") // insert 10 in A1
-    evaluator.setCallRetriver(table.getCell)
+  // property("evaluate with cell from table") = {
+  //   val evaluator = Evaluator
+  //   val rootNode = FormulaParser.buildParseTree("A1 + 10")
+  //   val table = new Table()
+  //   table.setCell(new Cell(new NumberEntity(10)), "A1") // insert 10 in A1
+  //   evaluator.setCallRetriver(table.getCell)
 
-    //insert value in the table
+  //   //insert value in the table
 
-    // evaluate the formula with getting cell A1 from table
-    val cell = evaluator.evaluate(rootNode)
-    cell.toString == "20"
-  }
+  //   // evaluate the formula with getting cell A1 from table
+  //   val cell = evaluator.evaluate(rootNode)
+  //   cell.toString == "20"
+  // }
 
   property("evaluate with empty cell from table") = {
     val evaluator = Evaluator

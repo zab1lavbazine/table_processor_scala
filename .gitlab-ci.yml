@@ -12,8 +12,8 @@ build-project:
   artifacts:
     paths:
       - target/scala-*/classes
-      - target/scala-*/test-classes
-      - target/scala-*/dependency
+
+
     expire_in: 1 hour
 
 
@@ -29,7 +29,7 @@ test-project:
     paths:
       - target/scala-*/scoverage-report
       - target/scala-*/test-classes
-      - target/scala-*/classes
+    
     expire_in: 1 hour
 
 
@@ -44,7 +44,7 @@ coverage-report:
   script: 
     - sbt coverageReport
     - sbt coverageAggregate
-  # artifacts:
-  #   paths:
-  #     - target/scala-*/scoverage-report
-  #   expire_in: 1 week
+  artifacts:
+    paths:
+      - target/scala-*/scoverage-report
+    expire_in: 1 week
