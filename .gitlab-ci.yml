@@ -11,7 +11,7 @@ build-project:
     - sbt clean compile
   artifacts:
     paths:
-      - target/scala-*/classes
+      - target/scala-*
 
 
     expire_in: 1 hour
@@ -27,8 +27,7 @@ test-project:
     - sbt coverage test
   artifacts:
     paths:
-      - target/scala-*/scoverage-report
-      - target/scala-*/test-classes
+      - target/scala-*
     
     expire_in: 1 hour
 
