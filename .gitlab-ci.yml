@@ -24,7 +24,7 @@ test-project:
   dependencies:
     - build-project
   script:
-    - sbt testOnly
+    - sbt coverage test
   artifacts:
     paths:
       - target/scala-*/scoverage-report
@@ -44,8 +44,6 @@ coverage-report:
   script: 
     - sbt coverageReport
     - sbt coverageAggregate
- 
-
   artifacts:
     paths:
       - target/scala-*/scoverage-report
