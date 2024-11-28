@@ -1,22 +1,24 @@
 package TableManager
 
 import Cell.Cell
-import CellEntity.{EmptyEntity, NumberEntity, CellEntity, TextEntity}
+import CellEntity.{CellEntity, EmptyEntity, NumberEntity, TextEntity}
 import Table.TableGraph.{FilterType, IsEmpty, IsNotEmpty, WithOperator}
 
 object PrintManager {
-
 
   def printTable(table: Array[Array[Cell]], args: List[String]): String = {
     val headerFlag = args.contains(HeaderFlag.name)
     val markdownFlag = args.contains(MarkdownFlag.name)
     val csvFlag = args.contains(CsvFlag.name)
 
-    // consider using a match statement here
+    // Extract range
+    val (filteredTable, startCol, endCol) = extractRange(table, args)
+
+    // Choose the output format
     if (csvFlag) {
-      makeCsvFormat(table, headerFlag)
+      makeCsvFormat(filteredTable, headerFlag, startCol, endCol)
     } else {
-      makeMarkDownFormat(table, headerFlag)
+      makeMarkdownFormat(filteredTable, headerFlag, startCol, endCol)
     }
   }
 
@@ -25,139 +27,137 @@ object PrintManager {
     val markdownFlag = args.contains(MarkdownFlag.name)
     val csvFlag = args.contains(CsvFlag.name)
 
-    val column = args.head
-    val colIndex = column.head - 'A' 
+    val column = args.headOption.getOrElse("")
+    val colIndex = column.head - 'A'
 
     val operator = args.lift(1).getOrElse(null)
     val value = args.lift(2).getOrElse(null)
 
     val predicate = getPredicateFilter(filterType, operator, value)
 
-    // Filter the table rows based on the predicate for the given column
+    // Filter rows based on the predicate
     val filteredRows = table.filter(row => predicate(row(colIndex)))
 
-    // Project only the specific column from each filtered row
+    // Project only the specific column
     val filteredColumn = filteredRows.map(row => Array(row(colIndex)))
 
-    // Output the filtered column in the specified format
+    // Choose the output format
     if (csvFlag) {
-      makeCsvFormat(filteredColumn, headerFlag)
-    } else if (markdownFlag || !csvFlag) {
-      makeMarkDownFormat(filteredColumn, headerFlag)
+      makeCsvFormat(filteredColumn, headerFlag, colIndex, colIndex)
     } else {
-      ""
+      makeMarkdownFormat(filteredColumn, headerFlag, colIndex, colIndex)
     }
   }
 
-  // making csv format for the table
-  private def makeCsvFormat(table: Array[Array[Cell]], headerFlag: Boolean = false, from: Int = 0): String = {
-    val rows = table.map { row =>
-      row.map(_.getContent.toString).mkString(",")
-    }.mkString("\n")
-    if (headerFlag) {
-      val header = makeCsvHeader(from, table)
-      s"$header\n$rows"
-    } else {
-      rows
-    }
-  }
-
-  private def makeCsvHeader(fromIndex: Int, table: Array[Array[Cell]]): String = {
-    val numColumns = table.headOption.map(_.length).getOrElse(0) // Get the number of columns
-    val headers = (fromIndex until numColumns).map(i => ('A' + i).toChar).mkString(",")
-    s"$headers"
-  }
-
-  // making Markdown format for the table
-  private def makeMarkDownFormat(table: Array[Array[Cell]], headerFlag: Boolean = false, from: Int = 0): String = {
-    val rows = table.map { row =>
-      row.slice(from, table.length).map(cell => cell.getContent.toString).mkString(" | ")
-    }.map(row => s"| $row |").mkString("\n")
-    if (headerFlag) {
-      val header = makeMarkdownHeader(from, table)
-      s"$header\n$rows"
-    } else {
-      rows
-    }
-  }
-
-  // making header for the table
-  private def makeMarkdownHeader(fromIndex: Int, table: Array[Array[Cell]]): String = {
-    val numColumns = table.headOption.map(_.length).getOrElse(0) // Get the number of columns
-    val headers = (fromIndex until numColumns).map(i => ('A' + i).toChar).mkString(" | ")
-    s"| $headers |\n|" + "---|" * (numColumns - fromIndex)
-  }
-
-  private def getPredicateFilter(filterType: FilterType, operator: String = null, value: String = null): Cell => Boolean = {
-    try {
-    filterType match {
-      case IsEmpty => (cell: Cell) => cell.getContent.isEmpty
-      case IsNotEmpty => (cell: Cell) => !cell.getContent.isEmpty
-
-      case WithOperator => {
-        // determine cell entity for comparison
-      val cellEntityToCompare = determineCellEntityToCompare(value)
-        operator match {
-          case "==" => (cell: Cell) => cell.getContent.equalsTo(cellEntityToCompare)
-          case "!=" => (cell: Cell) => !cell.getContent.equalsTo(cellEntityToCompare)
-          case ">" => (cell: Cell) => cell.getContent.compare(cellEntityToCompare) > 0
-          case "<" => (cell: Cell) => cell.getContent.compare(cellEntityToCompare) < 0
-          case ">=" => (cell: Cell) => cell.getContent.compare(cellEntityToCompare) >= 0
-          case "<=" => (cell: Cell) => cell.getContent.compare(cellEntityToCompare) <= 0
-          case _ => throw new IllegalArgumentException("Invalid operator")
+  private def extractRange(table: Array[Array[Cell]], args: List[String]): (Array[Array[Cell]], Int, Int) = {
+    args.indexOf(RangeFlag.name) match {
+      case idx if idx >= 0 && idx + 1 < args.length =>
+        val range = args(idx + 1).split("-").map(_.trim)
+        if (range.length == 2) {
+          val (startRow, startCol) = parsePosition(range(0))
+          val (endRow, endCol) = parsePosition(range(1))
+          // check that end is not before start position
+          if (!isValidRange(startRow, startCol, endRow, endCol, table)) {
+            throw new IllegalArgumentException(s"End position (${range(1)}) is before start position (${range(0)})")
+          }
+          val subTable = table.slice(startRow, endRow + 1).map(row => row.slice(startCol, endCol + 1))
+          (subTable, startCol, endCol)
+        } else {
+          (table, 0, table.headOption.map(_.length - 1).getOrElse(0))
         }
-      }
+      case _ =>
+        (table, 0, table.headOption.map(_.length - 1).getOrElse(0))
     }
-  } catch  {
-    case e: IllegalArgumentException =>
-      println(s"Invalid argument: ${e.getMessage}")
-      throw e // Re-throw to propagate the exception if needed
-    case e: Exception =>
-      println(s"Exception in the predicate choosing: ${e.getMessage} - Cause: ${e.getCause}")
-      throw e // Re-throw to propagate the exception
   }
+
+
+private def isValidRange(
+    startRow: Int,
+    startCol: Int,
+    endRow: Int,
+    endCol: Int,
+    table: Array[Array[Cell]]
+): Boolean = {
+  val numRows = table.length
+  val numCols = if (numRows > 0) table(0).length else 0
+
+  // Check if the range is within the bounds of the table
+  val isWithinBounds =
+    startRow >= 0 && startRow < numRows &&
+      endRow >= 0 && endRow < numRows &&
+      startCol >= 0 && startCol < numCols &&
+      endCol >= 0 && endCol < numCols
+
+  // Ensure the start position is before or equal to the end position
+  val isStartBeforeOrEqualEnd =
+    startRow < endRow || (startRow == endRow && startCol <= endCol)
+
+  isWithinBounds && isStartBeforeOrEqualEnd
 }
 
 
-  private def determineCellEntityToCompare(value : String): CellEntity = {
-    return try {
-      new NumberEntity(value.toDouble)
-    } catch {
-      // if we have text there
-      case _: NumberFormatException => new TextEntity(value)
-    }
+
+  def parsePosition(position: String): (Int, Int) = {
+    val col = position.charAt(0) - 'A' // Convert column letter to 0-based index
+    val row = position.substring(1).toInt - 1 // Convert row number to 0-based index
+    (row, col)
   }
 
-  def exportTable(table: Array[Array[Cell]], args: List[String]): String = {
-    val headerFlag = args.contains(HeaderFlag.name)
-    val markdownFlag = args.contains(MarkdownFlag.name)
-    val csvFlag = args.contains(CsvFlag.name)
-    // get the separator flag from the arguments
-    val separatorFlag = args.indexOf(SeparatorFlag.name)
-    val separator = if (separatorFlag != -1) {
-      Some(args(separatorFlag + 1))
-    } else {
-      None
-    }
-
-    // consider using a match statement here
-    withSeparator(table, headerFlag, separator)
+  private def makeCsvFormat(table: Array[Array[Cell]], headerFlag: Boolean, startCol: Int, endCol: Int): String = {
+    val rows = table.map(_.map(_.getContent.toString).mkString(",")).mkString("\n")
+    if (headerFlag) {
+      val header = makeCsvHeader(startCol, endCol)
+      s"$header\n$rows"
+    } else rows
   }
 
-  private def withSeparator(table: Array[Array[Cell]], headerFlag: Boolean, separator: Option[String]): String = {
-    // get the separator and use it
-    val separatorString = separator.getOrElse(" | ")
+  private def makeMarkdownFormat(table: Array[Array[Cell]], headerFlag: Boolean, startCol: Int, endCol: Int): String = {
     val rows = table.map { row =>
-      row.map(_.getContent.toString).mkString(separatorString)
-    }.map { row =>
-      s"$separatorString $row $separatorString"
-    }.mkString("\n")
+      row.map(_.getContent.toString).mkString(" | ")
+    }.map(row => s"| $row |").mkString("\n")
 
     if (headerFlag) {
-      val header = makeCsvHeader(0, table)
+      val header = makeMarkdownHeader(startCol, endCol)
       s"$header\n$rows"
     } else {
       rows
+    }
+  }
+
+  private def makeMarkdownHeader(startCol: Int, endCol: Int): String = {
+    val headers = (startCol to endCol).map(i => ('A' + i).toChar).mkString(" | ")
+    val separator = (startCol to endCol).map(_ => "---").mkString(" | ")
+    s"| $headers |\n| $separator |"
+  }
+
+  private def makeCsvHeader(startCol: Int, endCol: Int): String = {
+    (startCol to endCol).map(i => ('A' + i).toChar).mkString(",")
+  }
+
+  private def getPredicateFilter(filterType: FilterType, operator: String = null, value: String = null): Cell => Boolean = {
+    filterType match {
+      case IsEmpty     => (cell: Cell) => cell.getContent.isEmpty
+      case IsNotEmpty  => (cell: Cell) => !cell.getContent.isEmpty
+      case WithOperator =>
+        val cellEntityToCompare = determineCellEntityToCompare(value)
+        operator match {
+          case "==" => (cell: Cell) => cell.getContent.equalsTo(cellEntityToCompare)
+          case "!=" => (cell: Cell) => !cell.getContent.equalsTo(cellEntityToCompare)
+          case ">"  => (cell: Cell) => cell.getContent.compare(cellEntityToCompare) > 0
+          case "<"  => (cell: Cell) => cell.getContent.compare(cellEntityToCompare) < 0
+          case ">=" => (cell: Cell) => cell.getContent.compare(cellEntityToCompare) >= 0
+          case "<=" => (cell: Cell) => cell.getContent.compare(cellEntityToCompare) <= 0
+          case _    => throw new IllegalArgumentException("Invalid operator")
+        }
+    }
+  }
+
+
+  private def determineCellEntityToCompare(value: String): CellEntity = {
+    try {
+      new NumberEntity(value.toDouble)
+    } catch {
+      case _: NumberFormatException => new TextEntity(value)
     }
   }
 }

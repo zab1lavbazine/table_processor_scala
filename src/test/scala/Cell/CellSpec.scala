@@ -6,7 +6,7 @@ import org.scalacheck.{Prop, Properties}
  class CellSpec extends Properties("Cell") {
     property("Cell") = {
       val cell = new Cell
-      cell.toString == "EMPTY"
+      cell.toString == ""
     }
 
     property("Cell with number entity") = {
