@@ -16,6 +16,7 @@ class TableManager {
   private val _inputManager = new InputManager
   private val _printManager = PrintManager
   private val _positionCounter = PositionCounter
+  private val _fileManager = FileManager
 
   private val commandHandlers: Map[CommandType, List[String] => Unit] = Map(
     CreateTable -> createTable,
@@ -84,29 +85,11 @@ class TableManager {
     System.exit(0)
   }
 
-  private def importFromFile(args: List[String]): Unit = {
-    if (args.length < 1) {
-      throw new IllegalArgumentException("Invalid number of arguments for Import command")
-    }
-    val filename = args.head
-    val separator = if (args.contains(SeparatorFlag.name)) {
-      Some(args(args.indexOf(SeparatorFlag.name) + 1))
-    } else {
-      None
-    }
 
-    checkFile(filename)
 
-    //open file
-    val source = scala.io.Source.fromFile(filename)
-    val lines = source.getLines().toArray
-    source.close()
 
-    // operate with filedata
-    val (header, rows) = extractHeaderAndRows(lines, separator)
 
-    _table.createTableWithHeaderAndRows(header, rows)
-  }
+
 
   private def extractHeaderAndRows(strings: Array[String], maybeString: Option[String]): (Array[String], scala.collection.mutable.Map[Int, List[String]]) = {
     val separator = maybeString.getOrElse(",")
@@ -135,25 +118,63 @@ class TableManager {
     (header, rows)
   }
 
-  private def checkFile(str: String): Unit = {
-    val file = new java.io.File(str)
-    if (!file.exists) {
-      throw new IllegalArgumentException("File does not exist")
+
+
+  private def importFromFile(args: List[String]): Unit = {
+      if (args.isEmpty) throw new IllegalArgumentException("Missing file name for Import command")
+
+      val filename = args.head
+      val separator = args.indexOf(SeparatorFlag.name) match {
+        case idx if idx != -1 && idx + 1 < args.length => args(idx + 1)
+        case _ => "," //default value for the separator
+      }
+
+      try {
+        // Use FileManager to parse the file
+        val (header, rows) = FileManager.importTable(filename, separator)
+
+        // Pass the parsed data to the table
+        _table.createTableWithHeaderAndRows(header, rows)
+
+        println("Table imported successfully.")
+      } catch {
+        case e: Exception =>
+          println(s"Error importing file: ${e.getMessage}")
+      }
     }
-  }
 
   private def exportFromFile(args: List[String]): Unit = {
-    if (args.length < 1) {
+    if (args.isEmpty) {
       throw new IllegalArgumentException("Invalid number of arguments for Export command")
     }
+
     val filename = args.head
+    val flags = args.tail // all arguments after the filename are considered flags (e.g., --header, --md, --csv)
 
-    val exportString = _printManager.exportTable(_table.getTable, args)
+    // Generate the export string using FileManager
+    val exportString = FileManager.exportTable(_table.getTableMap, flags)
 
-    val file = new java.io.PrintWriter(filename)
-    file.write(exportString)
-    file.close()
+    // Check if the filename is valid (non-empty string)
+    if (filename.isEmpty) {
+      // If no filename is provided, print to stdout
+      println(exportString)
+    } else {
+      try {
+        // Try to create a file writer and write to the file
+        val file = new java.io.PrintWriter(filename)
+        file.write(exportString)
+        file.close()
+        println(s"Table successfully exported to $filename")
+      } catch {
+        case e: Exception =>
+          println(s"Error exporting table to file: ${e.getMessage}")
+          // If writing to file fails, fallback to printing to stdout
+          println(exportString)
+      }
+    }
   }
+
+
 
   private def help(): Unit = {
     val commandDescription = Commands.getCommandDescription

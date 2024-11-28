@@ -1,7 +1,7 @@
 package CellEntity
 
 class EmptyEntity extends CellEntity(Emp) {
-  override def toString: String = "EMPTY"
+  override def toString: String = ""
 
   override def add(other: CellEntity): CellEntity = other match {
     case number: NumberEntity => number
