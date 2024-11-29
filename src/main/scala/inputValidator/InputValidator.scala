@@ -53,7 +53,7 @@ private def extractFlags(input: String, supportedFlags: List[CommandFlag]): List
     case SeparatorFlag =>
       SeparatorFlag.pattern.findFirstMatchIn(input).map { matched =>
         val separatorValue = matched.group(3).replaceAll("^['\"]|['\"]$", "") // Remove surrounding quotes
-        List(s"${SeparatorFlag.name}, $separatorValue") // Return in the format `--separator=value`
+        List(SeparatorFlag.name, separatorValue) // Return in the format `--separator=value`
       }.getOrElse(Nil)
   }.flatten
 
