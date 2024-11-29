@@ -1,6 +1,6 @@
 package TableGraph
 
-import Table.TableGraph.TableGraph
+import table.tableGraph.TableGraph
 import org.scalacheck.Prop.forAll
 import org.scalacheck.Properties
 

@@ -1,13 +1,17 @@
 package Input.InputValidator
 
-import TableManager._
+
+import commands._
+import inputValidator.InputValidator
 import org.scalacheck.Properties
 
-class InputValidatorSpec extends Properties("InputValidator") {
+class InputValidatorSpec extends Properties("inputValidator") {
+
+  val inputValidator: InputValidator.type = InputValidator
 
   // Helper function for valid commands
   private def testValidCommand(input: String, expectedCommand: CommandType): Boolean = {
-    val commandType = InputValidator.determineCommand(input)
+    val commandType = inputValidator.determineCommand(input)
     assert(commandType.isDefined, s"Command '$input' should be valid")
     assert(commandType.get._1 == expectedCommand, s"Expected '${expectedCommand.name}' but got '${commandType.get._1.name}'")
     true
@@ -15,7 +19,7 @@ class InputValidatorSpec extends Properties("InputValidator") {
 
   // Helper function for invalid commands
   private def testInvalidCommand(input: String): Boolean = {
-    val commandType = InputValidator.determineCommand(input)
+    val commandType = inputValidator.determineCommand(input)
     assert(commandType.isEmpty, s"Command '$input' should be invalid")
     true
   }

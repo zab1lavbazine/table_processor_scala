@@ -1,6 +1,6 @@
 package Position
 
-import Table.Position.PositionCounter
+import table.position.PositionCounter
 import org.scalacheck.Properties
 
 class PositionCounterSpec extends Properties("PositionCounter"){

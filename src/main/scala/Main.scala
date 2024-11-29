@@ -1,8 +1,8 @@
-import FormulaParser.PNode
-import FormulaParser.{Evaluator, FormulaParser}
-import Table.Table
-import _root_.Table.TableGraph.{IsEmpty, IsNotEmpty}
-import TableManager.TableManager
+import formulaParser.PNode
+import formulaParser.{Evaluator, FormulaParser}
+import table.Table
+import _root_.table.tableGraph.{IsEmpty, IsNotEmpty}
+import tableManager.TableManager
 
 
 object Main extends App {
