@@ -20,10 +20,6 @@ class Table(private var rows: Int = 2, private var cols: Int = 2) {
   def createTableWithHeaderAndRows(header: Array[String], rows: scala.collection.mutable.Map[Int, List[String]]): Unit = {
     // get the number of columns from the header
     val numberOfColumns = header.length
-    // print header
-    println(s"Header: ${header.mkString(", ")}")
-    // print row and columns
-    println(s"Rows: ${rows.mkString(", ")}")
 
     // Check that all adjusted rows have the same number of columns as the header
     if (rows.exists { case (_, row) => row.length != numberOfColumns }) {

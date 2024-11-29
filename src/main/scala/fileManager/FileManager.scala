@@ -6,65 +6,74 @@ import scala.collection.mutable
 
 object FileManager {
 
-  def exportTable(table: Map[String, Map[Int, Cell]], flags: List[String]): String = {
+  def exportTable(table: Array[Array[Cell]], flags: List[String]): String = {
     val includeHeader = flags.contains("--header")
     val isMarkdown = flags.contains("--md")
     val isCsv = flags.contains("--csv")
 
-    // Collect all columns that have data
-    val columns = table.keys.toList.sorted
-
-    // Collect all rows and format as lists of cell values
-    val rows = (for {
-      rowIndex <- table.headOption.map(_._2.keys).getOrElse(Set.empty[Int]).toList.sorted
-    } yield columns.map(col => table.get(col).flatMap(_.get(rowIndex)).map(_.getContent.toString).getOrElse("")))
-
     // Generate the CSV or Markdown output
     if (isCsv) {
-      exportCsv(columns, rows, includeHeader)
+      exportCsv(table, includeHeader)
     } else if (isMarkdown) {
-      exportMarkdown(columns, rows, includeHeader)
+      exportMarkdown(table, includeHeader)
     } else {
       throw new IllegalArgumentException("Invalid export format. Use --csv or --md flag.")
     }
   }
 
+
   // Generate CSV formatted output
-  private def exportCsv(columns: List[String], rows: List[List[String]], includeHeader: Boolean): String = {
+  private def exportCsv(table: Array[Array[Cell]], includeHeader: Boolean): String = {
     val csvBuilder = new StringBuilder()
 
-    // Optionally add the header row
-    if (includeHeader) {
-      val header = columns.indices.map(i => ('A' + i).toChar.toString).mkString(",")
+    // If header is required, generate column headers based on the number of columns
+    if (includeHeader && table.nonEmpty) {
+      val columnCount = table(0).length
+      val header = makeCsvHeader(0, columnCount -1)
       csvBuilder.append(header).append("\n")
     }
 
     // Add the rows
-    for (row <- rows) {
-      csvBuilder.append(row.mkString(",")).append("\n")
+    for (row <- table) {
+      val rowValues = row.map(cell => cell.getContent.toString)
+      csvBuilder.append(rowValues.mkString(",")).append("\n")
     }
 
     csvBuilder.toString()
   }
 
+  private def makeCsvHeader(startCol: Int, endCol: Int): String = {
+    (startCol to endCol).map(i => ('A' + i).toChar).mkString(",")
+  }
+
+
+
   // Generate Markdown formatted output
-  private def exportMarkdown(columns: List[String], rows: List[List[String]], includeHeader: Boolean): String = {
+  private def exportMarkdown(table: Array[Array[Cell]], includeHeader: Boolean): String = {
     val markdownBuilder = new StringBuilder()
 
-    // Optionally add the header row
-    if (includeHeader) {
-      val header = columns.indices.map(i => ('A' + i).toChar.toString).mkString(" | ")
-      markdownBuilder.append("| " + header + " |\n")
-      markdownBuilder.append("| " + columns.map(_ => "---").mkString(" | ") + " |\n")
+    // If header is required, generate column headers dynamically
+    if (includeHeader && table.nonEmpty) {
+      val columnCount = table(0).length
+      val header = makeMarkdownHeader(0, columnCount - 1) // Adjusting indices for 0-based array
+      markdownBuilder.append(header).append("\n")
     }
 
     // Add the rows
-    for (row <- rows) {
-      markdownBuilder.append("| " + row.mkString(" | ") + " |\n")
+    for (row <- table) {
+      val rowValues = row.map(cell => cell.getContent.toString)
+      markdownBuilder.append("| ").append(rowValues.mkString(" | ")).append(" |\n")
     }
 
     markdownBuilder.toString()
   }
+
+  private def makeMarkdownHeader(startCol: Int, endCol: Int): String = {
+    val headers = (startCol to endCol).map(i => ('A' + i).toChar).mkString(" | ")
+    val separator = (startCol to endCol).map(_ => "---").mkString(" | ")
+    s"| $headers |\n| $separator |"
+  }
+
 
 
 
@@ -99,7 +108,7 @@ object FileManager {
     val columns = line.split(separator).map(_.trim)
 
     // Check if all columns are non-numeric (likely to be a header)
-    columns.forall(col => !col.matches("""^-?\d+(\.\d+)?$"""))
+    columns.forall(col => col.matches("^[A-Z]+$"))
   }
 
 

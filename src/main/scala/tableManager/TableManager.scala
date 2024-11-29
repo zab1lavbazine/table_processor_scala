@@ -90,28 +90,32 @@ class TableManager {
   }
 
 
-  private def importFromFile(args: List[String]): Unit = {
-      if (args.isEmpty) throw new IllegalArgumentException("Missing file name for Import command")
+ private def importFromFile(args: List[String]): Unit = {
+  if (args.isEmpty) throw new IllegalArgumentException("Missing file name for Import command")
 
-      val filename = args.head
-      val separator = args.indexOf(SeparatorFlag.name) match {
-        case idx if idx != -1 && idx + 1 < args.length => args(idx + 1)
-        case _ => "," //default value for the separator
-      }
 
-      try {
-        // Use FileManager to parse the file
-        val (header, rows) = _fileManager.importTable(filename, separator)
+  val filename = args.head
+  // Adjusted logic to correctly determine the separator
+  val separator = args.indexOf(SeparatorFlag.name) match {
+    case idx if idx != -1 && idx + 1 < args.length => args(idx + 1) // Ensure there's a value after "--separator"
+    case _ => "," // Default separator value
+  }
 
-        // Pass the parsed data to the table
-        _table.createTableWithHeaderAndRows(header, rows)
 
-        println("Table imported successfully.")
-      } catch {
-        case e: Exception =>
-          println(s"Error importing file: ${e.getMessage}")
-      }
-    }
+  try {
+    // Use FileManager to parse the file
+    val (header, rows) = _fileManager.importTable(filename, separator)
+
+    // Pass the parsed data to the table
+    _table.createTableWithHeaderAndRows(header, rows)
+
+    println("Table imported successfully.")
+  } catch {
+    case e: Exception =>
+      println(s"Error importing file: ${e.getMessage}")
+  }
+}
+
 
   private def exportFromFile(args: List[String]): Unit = {
     if (args.isEmpty) {
@@ -122,7 +126,7 @@ class TableManager {
     val flags = args.tail // all arguments after the filename are considered flags (e.g., --header, --md, --csv)
 
     // Generate the export string using FileManager
-    val exportString = _fileManager.exportTable(_table.getTableMap, flags)
+    val exportString = _fileManager.exportTable(_table.getTable, flags)
 
     // Check if the filename is valid (non-empty string)
     if (filename.isEmpty) {
