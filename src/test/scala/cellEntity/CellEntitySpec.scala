@@ -1,5 +1,6 @@
 package cellEntity
 
+import models.cellEntity.{EmptyEntity, NumberEntity, TextEntity}
 import org.scalacheck.Prop.forAll
 import org.scalacheck.{Prop, Properties}
 

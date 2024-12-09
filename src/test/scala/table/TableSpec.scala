@@ -1,7 +1,8 @@
 package table
 
-import cell.Cell
-import cellEntity.{EmptyEntity, NumberEntity, TextEntity}
+import models.cell.Cell
+import models.cellEntity.{EmptyEntity, NumberEntity, TextEntity}
+import models.table.Table
 import org.scalacheck.Properties
 
 class TableSpec extends Properties("table") {

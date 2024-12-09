@@ -1,7 +1,7 @@
 package formulaParser
 
-import cell.Cell
-import table.Table
+import models.cell.Cell
+import models.table.Table
 import org.scalacheck.Properties
 
 class EvaluatorSpec extends Properties("Evaluator") {

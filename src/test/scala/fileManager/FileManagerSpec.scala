@@ -1,7 +1,7 @@
 package tableManager
 
-import cell.Cell
-import cellEntity.TextEntity
+import models.cell.Cell
+import models.cellEntity.TextEntity
 import org.scalacheck.Properties
 
 import scala.collection.mutable

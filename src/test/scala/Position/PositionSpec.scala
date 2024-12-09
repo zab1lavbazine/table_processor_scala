@@ -1,6 +1,6 @@
 package Position
 
-import table.position.Position
+import models.position.Position
 import org.scalacheck.Properties
 
 class PositionSpec extends Properties("Position") {

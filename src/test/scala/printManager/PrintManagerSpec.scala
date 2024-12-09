@@ -1,7 +1,7 @@
 package tableManager
 
-import cell.Cell
-import cellEntity.{EmptyEntity, NumberEntity, TextEntity}
+import models.cell.Cell
+import models.cellEntity.{EmptyEntity, NumberEntity, TextEntity}
 import org.scalacheck.Properties
 import table.tableGraph._
 

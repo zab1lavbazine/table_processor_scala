@@ -1,6 +1,7 @@
 package cell
 
-import cellEntity.{NumberEntity, TextEntity, EmptyEntity}
+import models.cell.Cell
+import models.cellEntity.{EmptyEntity, NumberEntity, TextEntity}
 import org.scalacheck.{Prop, Properties}
 
  class CellSpec extends Properties("cell") {
