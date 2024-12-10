@@ -1,8 +1,6 @@
 package models.cell
 
-import models.cellEntity.{CellEntity, EmptyEntity}
-
-case class Cell(content: CellEntity = new EmptyEntity, formula: Option[String] = None,id: Option[String] = None) {
+case class Cell[T](content: T, formula: Option[String] = None, id: Option[String] = None) {
 
   override def toString: String = content.toString
 
@@ -10,4 +8,3 @@ case class Cell(content: CellEntity = new EmptyEntity, formula: Option[String] =
     s"Cell: ${id.getOrElse("NULL")} Content: $content Formula: ${formula.getOrElse("None")}"
   }
 }
-

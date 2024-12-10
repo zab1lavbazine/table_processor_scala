@@ -1,8 +1,5 @@
-package models.position
+package position
 
-case class Position(x: Int, y: Int) {
-
-  override def toString: String = s"Position(x=$x, y=$y)"
-
+trait Position {
+  def getPosition(): Any
 }
-
