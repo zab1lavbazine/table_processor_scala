@@ -1,0 +1,3 @@
+package supportModels
+
+trait Separator
