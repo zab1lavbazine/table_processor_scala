@@ -2,6 +2,10 @@ package services.positionService
 
 import models.position.Position
 
+
+// rework position counter for different position formats
+
+
 class PositionServiceImpl extends PositionService {
 
   // Convert a position to a table index (e.g., Position(0, 0) -> "A1")
@@ -21,8 +25,12 @@ class PositionServiceImpl extends PositionService {
     Position(x, y)
   }
 
+  def getPositionCoordinates(position: Position): (Int, Int) = {
+    validatePosition(position)
+  }
+
   // Validate the position format (e.g., "A1", "AB12")
-  def validatePosition(positionStr: String): Unit = {
+  def validatePosition(position: Position): Unit = {
     val positionPattern = "^[A-Z]+[0-9]+$".r
     if (!positionPattern.matches(positionStr)) {
       throw new IllegalArgumentException(

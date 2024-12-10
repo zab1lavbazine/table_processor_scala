@@ -54,12 +54,6 @@ class TableServiceImpl(positionService: PositionService) extends TableService {
     table.getTable(position.x)(position.y)
   }
 
-  // Set a cell using a position string (e.g., "A1")
-  def setCellByString(table: Table, cell: Cell, positionStr: String): Unit = {
-    val position = positionService.countPosition(positionStr)
-    setCell(table, cell, position)
-  }
-
   // Initialize table with header and rows
   def initializeTableWithHeaderAndRows(
                                         table: Table,

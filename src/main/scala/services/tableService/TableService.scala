@@ -43,15 +43,6 @@ trait TableService {
   def getCell(table: Table, position: Position): Cell
 
   /**
-   * Set a cell at a position specified by a string (e.g., "A1").
-   *
-   * @param table The table to update.
-   * @param cell The cell to set.
-   * @param positionStr The position string.
-   */
-  def setCellByString(table: Table, cell: Cell, positionStr: String): Unit
-
-  /**
    * Initialize a table with a header and rows of data.
    *
    * @param table The table to initialize.
