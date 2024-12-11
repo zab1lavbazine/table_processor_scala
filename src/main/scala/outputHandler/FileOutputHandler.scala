@@ -10,8 +10,8 @@ class FileOutputHandler(path: String) extends OutputHandler {
         try {
             outputWriter.write(content)
             outputWriter.flush()
-        } catch (e : Exception) {
-            println(s"Error saving in file: ${file.getName()}, error: ${e.message}")
+        } catch {
+            case e: Exception => println(s"Error saving in file: ${file.getName}, error: ${e.getMessage}")
         } finally {
             outputWriter.close()
         }

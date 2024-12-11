@@ -1,6 +1,8 @@
 package models.cell
 
-case class Cell[T](content: T, formula: Option[String] = None, id: Option[String] = None) {
+import models.cellEntity.{CellEntity, EmptyEntity}
+
+case class Cell(content: CellEntity = new EmptyEntity, formula: Option[String] = None, id: Option[String] = None) {
 
   override def toString: String = content.toString
 

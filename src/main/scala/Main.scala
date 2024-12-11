@@ -1,39 +1,35 @@
-import models.TableGraph.TableGraph
-import models.cell.Cell
-import models.cellEntity.{NumberEntity, TextEntity}
-import models.position.Position
-import models.table.Table
-import services.cellService.CellServiceImpl
-import services.positionService.PositionServiceImpl
-import services.tableGraphService.{TableGraphService, TableGraphServiceImpl}
-import services.tableService.TableServiceImpl
+import config.{BConfigBuilder, Config}
+import facade.builder.DefaultTableProcessorBuilder
+import paramHandlers.BParameterHandlerChain
+import printer.builder.DefaultPrinterBuilder
+import reader.builder.DefaultReaderBuilder
+import serviceBuilder.DefaultServiceBuilder
 
 
 object Main extends App {
-  //  val tableManager = new TableManager
-  //   tableManager.start()
+  val handlers = new BParameterHandlerChain
+  val builder = new BConfigBuilder(handlers)
+
+try {
+  val config = builder.parse(args.toList)
+
+  //print config
+  println(config.toString)
+
+  val readerBuilder = new DefaultReaderBuilder
+  val printerBuilder = new DefaultPrinterBuilder
+  val tableProcessorBuilder = new DefaultTableProcessorBuilder
+
+  val defaultBuilder = new DefaultServiceBuilder(readerBuilder, printerBuilder, tableProcessorBuilder)
+  val chain = defaultBuilder.build(config.get)
+  chain.execute()
 
 
-  val positionService = new PositionServiceImpl()
-  private val tableService = new TableServiceImpl(positionService)
 
-  val table = new Table(2, 2)
+} catch {
+  case e: Exception => println(s"Exception: ${e.getMessage}")
+}
 
-  tableService.initializeTable(table)
-
-  tableService.setCell(table, Cell(new TextEntity("Hello")), Position(0, 0))
-  tableService.setCellByString(table, new Cell(new TextEntity("World")), "B2")
-
-  val cell1 = new Cell(new NumberEntity(10))
-  val cell2 = Cell(NumberEntity(12))
-  val cellService = new CellServiceImpl
-  val cell3 = cellService.multiply(cell1, cell2)
-  println(s"Cell3 $cell3")
-
-
-  println(tableService.tableToString(table))
-
-  println(tableService.getCell(table = table, position = Position(0, 0)).toString)
 
 
 

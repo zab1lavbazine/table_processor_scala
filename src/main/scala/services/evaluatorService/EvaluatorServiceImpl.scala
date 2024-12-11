@@ -3,24 +3,21 @@ package services.evaluatorService
 import models.cell.Cell
 import models.cellEntity.{NumberEntity, TextEntity}
 import models.pnode.PNode
+import models.position.StringPosition
 import services.cellService.CellService
+import services.tableService.TableService
 
 import scala.collection.mutable.ArrayBuffer
 
-class EvaluatorServiceImpl(cellService: CellService) extends EvaluatorService {
+class EvaluatorServiceImpl[T](
+                               cellService: CellService,
+                               tableService: TableService[T]
+                             ) extends EvaluatorService {
 
   private val relations = ArrayBuffer[String]()
-  private var cellRetriever: Option[String => Cell] = None
 
-  // Set the cell retriever function
-  override def setCellRetriever(retriever: String => Cell): Unit = {
-    cellRetriever = Some(retriever)
-  }
-
-  // Get and clear relations
   override def getRelations: Seq[String] = {
     val rel = relations.clone().toSeq
-    relations.clear()
     rel
   }
 
@@ -66,7 +63,7 @@ class EvaluatorServiceImpl(cellService: CellService) extends EvaluatorService {
   }
 
   private def getCellFromTable(cellReference: String): Cell = {
-    val cellFromTable = cellRetriever.get(cellReference)
+    val cellFromTable = tableService.getCell( new StringPosition(cellReference))
     relations += cellReference
     cellFromTable
   }

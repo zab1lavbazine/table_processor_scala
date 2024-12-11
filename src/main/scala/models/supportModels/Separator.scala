@@ -1,3 +1,3 @@
-package supportModels
+package models.supportModels
 
 trait Separator

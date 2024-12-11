@@ -1,5 +1,5 @@
-package position
+package models.position
 
 trait Position {
-  def getPosition(): Any
+  def getPosition: Any
 }

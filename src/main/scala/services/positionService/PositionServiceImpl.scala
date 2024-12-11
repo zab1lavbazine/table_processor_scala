@@ -1,6 +1,6 @@
 package services.positionService
 
-import models.position.Position
+import models.position.{Position, StringPosition}
 
 
 // rework position counter for different position formats
@@ -8,47 +8,37 @@ import models.position.Position
 
 class PositionServiceImpl extends PositionService {
 
-  // Convert a position to a table index (e.g., Position(0, 0) -> "A1")
-  def convertToTableIndex(position: Position): String = {
-    val x = position.x + 1
-    val y = position.y + 1
-    val xChar = ('A'.toInt + x - 1).toChar
-    s"$xChar$y"
-  }
+  override def getPosition(position: Position): (Int, Int) = {
+    position match {
+      case StringPosition(pos) =>
+        validatePosition(pos)
+        val (columnLetters, rowNumber) = parsePosition(pos)
+        val colIndex = lettersToColumnIndex(columnLetters)
+        val rowIndex = rowNumber.toInt - 1 // Make row zero-based
+        (rowIndex, colIndex)
 
-  // Parse a table index string (e.g., "A1") into a Position
-  def countPosition(positionStr: String): Position = {
-    validatePosition(positionStr)
-    val (colPart, rowPart) = splitPosition(positionStr)
-    val x = letterToNumber(colPart) - 1
-    val y = rowPart.toInt - 1
-    Position(x, y)
-  }
-
-  def getPositionCoordinates(position: Position): (Int, Int) = {
-    validatePosition(position)
-  }
-
-  // Validate the position format (e.g., "A1", "AB12")
-  def validatePosition(position: Position): Unit = {
-    val positionPattern = "^[A-Z]+[0-9]+$".r
-    if (!positionPattern.matches(positionStr)) {
-      throw new IllegalArgumentException(
-        s"Invalid position format: $positionStr. Expected format: Letters followed by digits (e.g., A1, AB12)"
-      )
+      case _ =>
+        throw new IllegalArgumentException(s"Unsupported position type: $position")
     }
   }
 
-  // Utility: Convert column letters (e.g., "A", "AB") to a number
-  private def letterToNumber(colStr: String): Int = {
-    colStr.foldLeft(0)((result, char) => result * 26 + (char.toUpper - 'A' + 1))
+  private def validatePosition(pos: String): Unit = {
+    val validPattern = """^[A-Z]+[0-9]+$""".r
+    if (!validPattern.matches(pos)) {
+      throw new IllegalArgumentException(s"Invalid position format: $pos")
+    }
   }
 
-  // Utility: Split position string into column part (letters) and row part (digits)
-  private def splitPosition(positionStr: String): (String, String) = {
-    val colPart = positionStr.takeWhile(_.isLetter)
-    val rowPart = positionStr.dropWhile(_.isLetter)
-    (colPart, rowPart)
+  private def parsePosition(pos: String): (String, String) = {
+    val pattern = """([A-Z]+)([0-9]+)""".r
+    pos match {
+      case pattern(columnLetters, rowNumber) => (columnLetters, rowNumber)
+      case _ => throw new IllegalArgumentException(s"Invalid position format: $pos")
+    }
+  }
+
+  private def lettersToColumnIndex(letters: String): Int = {
+    letters.foldLeft(0)((acc, char) => acc * 26 + (char - 'A' + 1)) - 1
   }
 }
 

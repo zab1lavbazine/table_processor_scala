@@ -1,3 +1,3 @@
-package supportModules
+package models.supportModels
 
-case class CSVSeparator(private val sepatator: String) extends Separator 
+case class CSVSeparator( value: String) extends Separator

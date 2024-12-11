@@ -1,16 +1,19 @@
 package printer
 
-abstract class BasePrinter extends Printer {
+import models.cell.Cell
+import models.table.Table
 
-    protected def buildHeader(table: Table, includeHeaders : Boolean): Option[String]
+abstract class BasePrinter extends Printer[Cell] {
 
-    protected def buildBody(table: Table) : Option[String]
+    protected def buildHeader(table: Table[Cell]): Option[String]
+
+    protected def buildBody(table: Table[Cell]) : Option[String]
 
 
-    override def print(table: Table, includeHeaders: Boolean): String = {
-        val headerStr = buildHeader(table, includeHeaders)
+    override def print(table: Table[Cell]): String = {
+        val headerStr = buildHeader(table)
         val bodyStr = buildBody(table)
-        headerStr + bodyStr
+        headerStr.get + bodyStr.get
     }
   
 }

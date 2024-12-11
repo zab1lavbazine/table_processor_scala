@@ -4,12 +4,6 @@ import models.cell.Cell
 import models.pnode.PNode
 
 trait EvaluatorService {
-  /**
-   * Set a function to retrieve cells by their references.
-   *
-   * @param retriever A function that takes a cell reference as a string and returns a Cell.
-   */
-  def setCellRetriever(retriever: String => Cell): Unit
 
   /**
    * Get the relations (cell references) used during the last evaluation.
