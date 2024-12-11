@@ -25,4 +25,5 @@ class DefaultPrinterBuilder extends BPrinterBuilder[Cell]{
   override def create[I, O](config: Config): Option[Service[_, _]] = {
     Some(build(config))
   }
+
 }

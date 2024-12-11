@@ -1,6 +1,6 @@
 package services.positionService
 
-import models.position.{Position, StringPosition}
+import models.position.{PointsPosition, Position, StringPosition}
 
 
 // rework position counter for different position formats
@@ -17,6 +17,10 @@ class PositionServiceImpl extends PositionService {
         val rowIndex = rowNumber.toInt - 1 // Make row zero-based
         (rowIndex, colIndex)
 
+      case PointsPosition(x, y) =>
+        validatePosition(x, y)
+        (x, y)
+
       case _ =>
         throw new IllegalArgumentException(s"Unsupported position type: $position")
     }
@@ -26,6 +30,12 @@ class PositionServiceImpl extends PositionService {
     val validPattern = """^[A-Z]+[0-9]+$""".r
     if (!validPattern.matches(pos)) {
       throw new IllegalArgumentException(s"Invalid position format: $pos")
+    }
+  }
+
+  private def validatePosition(x: Int, y: Int): Unit = {
+    if (x < 0 || y < 0) {
+      throw new IllegalArgumentException(s"Invalid PointsPosition: x=$x, y=$y. Coordinates must be non-negative.")
     }
   }
 

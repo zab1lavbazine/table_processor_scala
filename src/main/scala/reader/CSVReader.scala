@@ -10,7 +10,7 @@ import scala.io.Source
 
 
 
-class CSVReader(separator: CSVSeparator) extends Reader[List[String]] {
+class CSVReader(separator: CSVSeparator) extends BReader[Cell] {
 
   override def execute(config: Config): Table[Cell] = {
     // Read and parse rows
@@ -40,19 +40,17 @@ class CSVReader(separator: CSVSeparator) extends Reader[List[String]] {
       }
     }
 
-    println(table.toString)
-
     table
   }
 
   // Parses the content of a cell and returns a corresponding CellEntity
   private def parseCellEntity(value: String): CellEntity = {
     if (value.trim.isEmpty) {
-      new EmptyEntity
+      EmptyEntity()
     } else if (value.matches("-?\\d+(\\.\\d+)?")) { // Matches integers and floating-point numbers
-      new NumberEntity(value.toDouble)
+       NumberEntity(value.toDouble)
     } else {
-      new TextEntity(value)
+       TextEntity(value)
     }
   }
 

@@ -4,6 +4,7 @@ import paramHandlers.BParameterHandlerChain
 import printer.builder.DefaultPrinterBuilder
 import reader.builder.DefaultReaderBuilder
 import serviceBuilder.DefaultServiceBuilder
+import stdout.builder.DefaultStdoutBuilder
 
 
 object Main extends App {
@@ -19,8 +20,8 @@ try {
   val readerBuilder = new DefaultReaderBuilder
   val printerBuilder = new DefaultPrinterBuilder
   val tableProcessorBuilder = new DefaultTableProcessorBuilder
-
-  val defaultBuilder = new DefaultServiceBuilder(readerBuilder, printerBuilder, tableProcessorBuilder)
+  val stdoutBuilder = new DefaultStdoutBuilder
+  val defaultBuilder = new DefaultServiceBuilder(readerBuilder, printerBuilder, tableProcessorBuilder, stdoutBuilder)
   val chain = defaultBuilder.build(config.get)
   chain.execute()
 
