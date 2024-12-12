@@ -2,6 +2,7 @@ package serviceBuilder
 
 import config.Config
 import facade.builder.{DefaultTableProcessorBuilder, TableProcessorBuilder}
+import outputHandler.builder.OutputBuilder
 import printer.builder.{DefaultPrinterBuilder, PrinterBuilder}
 import reader.builder.{DefaultReaderBuilder, ReaderBuilder}
 import serviceBuilder.chain.{DefaultSequenceChain, ServiceChain}
@@ -11,12 +12,14 @@ class DefaultServiceBuilder[
   R <: ReaderBuilder[_],
   P <: PrinterBuilder[_],
   T <: TableProcessorBuilder[_],
-  S <: StdoutBuilder[_]
+  S <: StdoutBuilder[_],
+  O <: OutputBuilder
 ](
                              readerBuilder: R,
                              printerBuilder: P,
                              tableProcessorBuilder: T,
-                             stdoutBuilder: S
+                             stdoutBuilder: S,
+                             outputBuilder: O
                            ) extends BServiceBuilder {
   override def build(config: Config): ServiceChain = {
     val services = List.newBuilder[Service[_, _]]
@@ -29,6 +32,9 @@ class DefaultServiceBuilder[
 
     // Add the printer service
     printerBuilder.create(config).foreach(services += _)
+
+    // Add output file service
+    outputBuilder.create(config).foreach(services += _)
 
     stdoutBuilder.create(config).foreach(services += _)
 
