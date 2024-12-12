@@ -11,7 +11,7 @@ import services.evaluatorService.EvaluatorServiceImpl
 import services.formulaParserService.FormulaParserServiceImpl
 import services.positionService.PositionServiceImpl
 import services.tableGraphService.{TableGraphService, TableGraphServiceImpl}
-import services.tableService.BTableServiceImpl
+import services.tableService.TableServiceImpl
 
 class DefaultTableProcessorBuilder extends BTableProcessorBuilder [Table[Cell]]{
 
@@ -22,7 +22,7 @@ class DefaultTableProcessorBuilder extends BTableProcessorBuilder [Table[Cell]]{
 
 
   override def build(): TableProcessor[Table[Cell]] = {
-    val tableService = new BTableServiceImpl(new PositionServiceImpl, new Table[Cell]())
+    val tableService = new TableServiceImpl(new PositionServiceImpl, new Table[Cell]())
     val tableGraphService = new TableGraphServiceImpl(new TableGraph)
     val evaluatorService = new EvaluatorServiceImpl[Cell](new CellServiceImpl(), tableService)
     val formulaParserService = new FormulaParserServiceImpl

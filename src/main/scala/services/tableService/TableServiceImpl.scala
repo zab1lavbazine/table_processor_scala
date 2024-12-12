@@ -8,7 +8,7 @@ import services.positionService.PositionService
 
 import scala.collection.mutable
 
-class BTableServiceImpl(
+class TableServiceImpl(
                          private val positionService: PositionService,
                          private var _table : Table[Cell]
                        ) extends TableService[Cell] {
