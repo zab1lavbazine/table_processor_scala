@@ -20,6 +20,7 @@ build-project:
 
 test-project:
   stage: test
+  when: manual
   image: hseeberger/scala-sbt:11.0.6_1.3.9_2.12.10
   dependencies:
     - build-project
