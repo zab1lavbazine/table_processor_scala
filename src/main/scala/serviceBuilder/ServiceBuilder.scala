@@ -4,5 +4,5 @@ import config.Config
 import serviceBuilder.chain.ServiceChain
 
 trait ServiceBuilder {
-  def build(config: Config): ServiceChain
+  def build(config: Option[Config]): ServiceChain
 }

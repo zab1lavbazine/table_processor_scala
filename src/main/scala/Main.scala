@@ -30,7 +30,7 @@ object Main extends App {
       stdoutBuilder,
       outputBuilder
     )
-    val chain = defaultBuilder.build(config.get)
+    val chain = defaultBuilder.build(config)
     chain.execute()
 
 

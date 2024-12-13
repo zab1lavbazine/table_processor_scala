@@ -5,7 +5,7 @@ import facade.builder.{DefaultTableProcessorBuilder, TableProcessorBuilder}
 import outputHandler.builder.OutputBuilder
 import printer.builder.{DefaultPrinterBuilder, PrinterBuilder}
 import reader.builder.{DefaultReaderBuilder, ReaderBuilder}
-import serviceBuilder.chain.{DefaultSequenceChain, ServiceChain}
+import serviceBuilder.chain.{DefaultSequenceChain, EmptyServiceChain, ServiceChain}
 import stdout.builder.{DefaultStdoutBuilder, StdoutBuilder}
 
 class DefaultServiceBuilder[
@@ -21,24 +21,26 @@ class DefaultServiceBuilder[
                              stdoutBuilder: S,
                              outputBuilder: O
                            ) extends BServiceBuilder {
-  override def build(config: Config): ServiceChain = {
+  override def build(config: Option[Config]): ServiceChain = {
+    if (config.isEmpty) return new EmptyServiceChain
     val services = List.newBuilder[Service[_, _]]
+    val locConfig = config.get
 
     // Add the reader service
-    readerBuilder.create(config).foreach(services += _)
+    readerBuilder.create(locConfig).foreach(services += _)
 
     // Add the table processor service
-    tableProcessorBuilder.create(config).foreach(services += _)
+    tableProcessorBuilder.create(locConfig).foreach(services += _)
 
     // Add the printer service
-    printerBuilder.create(config).foreach(services += _)
+    printerBuilder.create(locConfig).foreach(services += _)
 
     // Add output file service
-    outputBuilder.create(config).foreach(services += _)
+    outputBuilder.create(locConfig).foreach(services += _)
 
-    stdoutBuilder.create(config).foreach(services += _)
+    stdoutBuilder.create(locConfig).foreach(services += _)
 
     // Return the constructed service chain
-    new DefaultSequenceChain(config, services.result())
+    new DefaultSequenceChain(locConfig, services.result())
   }
 }

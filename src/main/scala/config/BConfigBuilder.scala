@@ -1,5 +1,6 @@
 package config
 
+import config.visitor.HelpCommandVisitor
 import paramHandlers.HandlerChain
 
 class BConfigBuilder(
@@ -9,7 +10,7 @@ class BConfigBuilder(
 
   override def parse(args: List[String]): Option[Config] = {
     if (args.contains("--help") || args.contains("-h")) {
-//      printHelp()
+      printHelp()
       return None
     }
 
@@ -19,7 +20,7 @@ class BConfigBuilder(
         // Ensure required arguments are present
         if (finalConfig.inputFile.isEmpty) {
           println("Error: --input-file is required.")
-//          printHelp()
+          printHelp()
           None
         } else {
           Some(finalConfig)
@@ -48,11 +49,19 @@ class BConfigBuilder(
 
       if (!argsProcessed) {
         println(s"Error: Unrecognized argument '${remainingArgs.head}'")
-//        printHelp()
+        printHelp()
         return None
       }
     }
     Some(currentConfig)
+  }
+
+  private def printHelp(): Unit = {
+
+    val visitor = new HelpCommandVisitor()
+    handlers.accept(visitor) // Use the visitor on all handlers
+    println("Available Commands:")
+    println(visitor.getHelpMessage) // Print the collected help messages
   }
 
 
