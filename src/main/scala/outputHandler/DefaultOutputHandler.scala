@@ -4,7 +4,7 @@ import config.Config
 
 import java.io.{File, FileWriter}
 
-class DefaultOutputHandler(config: Config) extends BOutputHandler {
+class DefaultOutputHandler(config: Config) extends BOutputHandler[String, String] {
 
   override def execute(input: String): String = write(input)
 
