@@ -4,9 +4,9 @@ import config.Config
 import outputHandler.{DefaultOutputHandler, OutputHandler}
 import serviceBuilder.Service
 
-class DefaultOutputBuilder extends BOutputBuilder {
+class DefaultOutputBuilder extends BOutputBuilder[String, String] {
 
-  override def build(config: Config): OutputHandler = {
+  override def build(config: Config): OutputHandler[String, String] = {
     new DefaultOutputHandler(config)
   }
 

@@ -13,7 +13,7 @@ class DefaultServiceBuilder[
   P <: PrinterBuilder[_],
   T <: TableProcessorBuilder[_],
   S <: StdoutBuilder[_],
-  O <: OutputBuilder
+  O <: OutputBuilder[_, _]
 ](
                              readerBuilder: R,
                              printerBuilder: P,

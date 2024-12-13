@@ -4,6 +4,6 @@ import config.Config
 import outputHandler.OutputHandler
 import serviceBuilder.Builder
 
-trait OutputBuilder extends Builder {
-  def build(config: Config): OutputHandler
+trait OutputBuilder[T, O] extends Builder {
+  def build(config: Config): OutputHandler[T, O]
 }
