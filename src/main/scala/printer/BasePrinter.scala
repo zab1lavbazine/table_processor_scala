@@ -3,14 +3,14 @@ package printer
 import models.cell.Cell
 import models.table.Table
 
-abstract class BasePrinter extends Printer[Cell] {
+abstract class BasePrinter[T] extends Printer[T] {
 
-    protected def buildHeader(table: Table[Cell]): Option[String]
+    protected def buildHeader(table: Table[T]): Option[String]
 
-    protected def buildBody(table: Table[Cell]) : Option[String]
+    protected def buildBody(table: Table[T]) : Option[String]
 
 
-    override def print(table: Table[Cell]): String = {
+    override def print(table: Table[T]): String = {
         if (table.isEmpty) return ""
         val headerStr = buildHeader(table)
         val bodyStr = buildBody(table)

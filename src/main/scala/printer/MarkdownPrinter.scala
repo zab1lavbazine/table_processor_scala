@@ -6,7 +6,7 @@ import models.table.Table
 
 class MarkdownPrinter(
                      config: Config
-                     ) extends BasePrinter {
+                     ) extends BasePrinter[Cell] {
 
   override protected def buildHeader(table: Table[Cell]): Option[String] = {
     if (config.header && !table.isEmpty) {

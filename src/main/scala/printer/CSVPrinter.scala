@@ -6,7 +6,7 @@ import models.cell.Cell
 import models.supportModels.CSVSeparator
 import models.table.Table
 
-class CSVPrinter(sep : CSVSeparator, config: Config ) extends BasePrinter {
+class CSVPrinter(sep : CSVSeparator, config: Config ) extends BasePrinter[Cell] {
 
     override protected def buildBody(table: Table[Cell]): Option[String] = {
         // Check if there's a range in the config
