@@ -1,6 +1,4 @@
 package stdout
 
 
-abstract class BStdout[T] extends Stdout[T] {
-
-}
+abstract class BStdout[T] extends Stdout[T]

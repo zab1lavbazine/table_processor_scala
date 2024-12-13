@@ -4,6 +4,8 @@ import config.Config
 
 abstract class BStdoutBuilder[T] extends StdoutBuilder[T] {
   override def validateConfig(config: Config): Unit = {
-    //validating config
+    if (!config.stdout){
+      throw new IllegalArgumentException("No stdout flag")
+    }
   }
 }

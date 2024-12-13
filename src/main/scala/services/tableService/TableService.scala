@@ -12,6 +12,8 @@ trait TableService[T] {
 
   def setTable(table: Table[T]): Unit
 
+  def getTable: Table[T]
+
 
   def resizeTable( newRows: Int, newCols: Int): Unit
 

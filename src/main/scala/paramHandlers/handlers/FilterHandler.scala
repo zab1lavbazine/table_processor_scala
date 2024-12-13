@@ -67,9 +67,6 @@ class FilterHandler extends BParameterHandler [List[Filter]](
     }
   }
 
-  private def getColumnIndex(column: String) : Int = {
-    column.toUpperCase.foldLeft(0)((index, char) => index * 26 + (char - 'A' + 1)) -1
-  }
 }
 
 

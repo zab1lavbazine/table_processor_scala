@@ -28,4 +28,13 @@ abstract class BParameterHandler[T](val optionName: String, val description: Str
 
   override def accept(visitor: ConfigVisitor): Unit = visitor.visit(this, optionName, description)
 
+  protected def getColumnIndex(column: String): Int = {
+    // Check if the column is a valid letter or sequence of letters
+    if (column.matches("^[A-Za-z]+$")) {
+      // Convert the column letters to a numeric index (e.g., A -> 0, B -> 1, ..., Z -> 25, AA -> 26, etc.)
+      column.toUpperCase.foldLeft(0)((index, char) => index * 26 + (char - 'A' + 1)) - 1
+    } else {
+      throw new IllegalArgumentException(s"Invalid column name: $column. Expected a valid column letter.")
+    }
+  }
 }

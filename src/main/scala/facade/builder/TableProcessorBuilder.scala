@@ -5,5 +5,5 @@ import facade.TableProcessor
 import serviceBuilder.Builder
 
 trait TableProcessorBuilder[T] extends Builder {
-  def build(): TableProcessor[T]
+  def build(config: Config): TableProcessor[T]
 }

@@ -11,7 +11,11 @@ class DefaultOutputBuilder extends BOutputBuilder {
   }
 
   override def create[I, O](config: Config): Option[Service[_, _]] = {
-    validateConfig(config)
-    Some(build(config))
+    try {
+      validateConfig(config)
+      Some(build(config))
+    } catch {
+      case _ : IllegalArgumentException => None
+    }
   }
 }

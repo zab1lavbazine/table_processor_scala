@@ -11,7 +11,11 @@ class DefaultStdoutBuilder extends BStdoutBuilder[String] {
   }
 
   override def create[I, O](config: Config): Option[Service[_, _]] = {
-    validateConfig(config)
-    Some(build())
+    try {
+      validateConfig(config)
+      Some(build())
+    } catch {
+      case _ : IllegalArgumentException => None
+    }
   }
 }

@@ -20,7 +20,7 @@ case class ValueFilter[T](columnIndex: Int, operator: String, value: T)(implicit
     }
   }
 
-  override def matches(row: ArrayBuffer[Cell]): Boolean = {
+  override def matches(row: Array[Cell]): Boolean = {
     if (columnIndex >= row.length) {
       throw new FilterError(s"The given column index $columnIndex is out of bounds for the row.")
     }

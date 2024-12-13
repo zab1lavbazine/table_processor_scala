@@ -1,5 +1,6 @@
 package facade
 
+import config.Config
 import models.cell.Cell
 import models.cellEntity.{NumberEntity, TextEntity}
 import models.position.PointsPosition
@@ -18,9 +19,15 @@ class DefaultTableProcessor(
 
 
   override def execute(table: Table[Cell]): Table[Cell] = {
-    val rawTable = table.getTable
-
     tableService.setTable(table)
+    processTable()
+    table
+  }
+
+
+  private def processTable(): Unit = {
+    // getting raw table like Array[Array[]]
+    val rawTable = tableService.getTable.getTable
 
     for (rowIndex <- rawTable.indices) {
       for (colIndex <- rawTable(rowIndex).indices) {
@@ -49,8 +56,6 @@ class DefaultTableProcessor(
         }
       }
     }
-
-    table
   }
 
   private def isFormula(value: String): Boolean = {

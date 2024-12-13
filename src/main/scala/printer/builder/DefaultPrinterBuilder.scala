@@ -12,10 +12,10 @@ class DefaultPrinterBuilder extends BPrinterBuilder[Cell]{
     config.outputFormat match {
       case OutputFormat.CSV =>
         val separator = CSVSeparator(config.outputSeparator)
-        new CSVPrinter(separator, config.header)
+        new CSVPrinter(separator, config)
 
       case OutputFormat.MD =>
-        new MarkdownPrinter(config.header)
+        new MarkdownPrinter(config)
 
       case _ =>
         throw new IllegalArgumentException(s"Unsupported output format: ${config.outputFormat}")

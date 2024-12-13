@@ -5,6 +5,8 @@ import scala.reflect.ClassTag
 class Table[T: ClassTag](var rows: Int = 2, var cols: Int = 2) {
   private var _table: Array[Array[T]] = Array.ofDim[T](rows, cols)
 
+  def isEmpty: Boolean = _table.isEmpty
+
   def getTable: Array[Array[T]] = _table
   def setTable(newTable: Array[Array[T]]): Unit = _table = newTable
 

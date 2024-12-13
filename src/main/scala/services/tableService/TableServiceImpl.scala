@@ -58,4 +58,6 @@ class TableServiceImpl(
   override def setTable(table: Table[Cell]): Unit = {
     this._table = table
   }
+
+  override def getTable: Table[Cell] = _table
 }
