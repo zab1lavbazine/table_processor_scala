@@ -6,7 +6,8 @@ import models.cellEntity.{CellEntity, EmptyEntity, NumberEntity, TextEntity}
 import models.supportModels.CSVSeparator
 import models.table.Table
 
-import scala.io.Source
+import java.io.FileNotFoundException
+import scala.io.{BufferedSource, Source}
 
 
 
@@ -15,11 +16,21 @@ class CSVReader(separator: CSVSeparator) extends BReader[Cell] {
   override def execute(config: Config): Table[Cell] = {
     // Read and parse rows
 
-    val filePath = config.inputFile.getOrElse {
+    config.inputFile.getOrElse {
       throw new IllegalArgumentException("Input file path is not specified in the configuration.")
     }
+    parseTable(config)
+  }
 
-    val input = Source.fromFile(filePath)
+  private def parseTable(config: Config): Table[Cell] = {
+    val filePath = config.inputFile.get
+
+    var input: BufferedSource = null
+    try {
+     input = Source.fromFile(filePath)
+    } catch {
+      case _: FileNotFoundException => throw new FileNotFoundException("No such file or directory")
+    }
 
     val parsedRows = input.getLines().filter(_.trim.nonEmpty).map { line =>
       line.split(separator.value).map(_.trim).toList
