@@ -2,6 +2,7 @@ import config.{BConfigBuilder, Config}
 import facade.builder.DefaultTableProcessorBuilder
 import outputHandler.builder.DefaultOutputBuilder
 import paramHandlers.BParameterHandlerChain
+import paramHandlers.handlers.{FilterHandler, HeaderHandler, InputFileHandler, InputSeparatorHandler, OutputFileHandler, OutputFormatHandler, OutputSeparatorHandler, RangeHandler, StdoutHandler}
 import printer.builder.DefaultPrinterBuilder
 import reader.builder.DefaultReaderBuilder
 import serviceBuilder.DefaultServiceBuilder
@@ -9,14 +10,26 @@ import stdout.builder.DefaultStdoutBuilder
 
 
 object Main extends App {
-  val handlers = new BParameterHandlerChain
+  val handlers = new BParameterHandlerChain(
+      List(
+        new InputFileHandler(),
+        new InputSeparatorHandler(),
+        new OutputFileHandler(),
+        new StdoutHandler(),
+        new OutputFormatHandler(),
+        new OutputSeparatorHandler(),
+        new HeaderHandler(),
+        new RangeHandler(),
+        new FilterHandler()
+      )
+  )
   val builder = new BConfigBuilder(handlers)
 
   try {
     val config = builder.parse(args.toList)
 
     //print config
-//    println(config.toString)
+    //    println(config.toString)
 
     val readerBuilder = new DefaultReaderBuilder
     val printerBuilder = new DefaultPrinterBuilder
