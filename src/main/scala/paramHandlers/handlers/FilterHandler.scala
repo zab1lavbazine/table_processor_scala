@@ -18,7 +18,12 @@ class FilterHandler extends BParameterHandler [List[Filter]](
 
   override def handle(inputArgs: List[String], config: Config): (Config, List[String]) = {
     val (filters: List[Filter], remainingArgs: List[String]) = getFilters(inputArgs, config)
-    (config.copy(filters = config.filters ++ filters), remainingArgs)
+
+    // Merge new filters with existing filters in Config
+    val updatedFilters = config.filters.filterList ++ filters
+    val updatedFilterChain = FilterChain(updatedFilters)
+
+    (config.copy(filters = updatedFilterChain), remainingArgs)
   }
 
   private def getFilters(args: List[String], config: Config): (List[Filter], List[String]) = {
@@ -59,12 +64,8 @@ class FilterHandler extends BParameterHandler [List[Filter]](
     // Start processing with the initial empty filter list
     val (filters, remainingArgs) = processArgs(args, List.empty)
 
-    // Wrap multiple filters in a ChainedFilter if applicable
-    if (filters.length > 1) {
-      (List(FilterChain(filters)), remainingArgs)
-    } else {
-      (filters, remainingArgs)
-    }
+
+    (filters, remainingArgs)
   }
 
 }

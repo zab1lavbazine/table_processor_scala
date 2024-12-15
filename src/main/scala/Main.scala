@@ -29,7 +29,7 @@ object Main extends App {
     val config = builder.parse(args.toList)
 
     //print config
-    //    println(config.toString)
+//        println(config.toString)
 
     val readerBuilder = new DefaultReaderBuilder
     val printerBuilder = new DefaultPrinterBuilder

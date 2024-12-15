@@ -27,7 +27,7 @@ class CSVPrinter(sep : CSVSeparator, config: Config ) extends BasePrinter[Cell] 
         // Filter rows and columns based on the range and filters
         val rows = rowRange.flatMap { rowIndex => // Use flatMap to eliminate None directly
             val row = table.getTable(rowIndex)
-            if (config.filters.isEmpty || FilterChain(config.filters).matches(row)) {
+            if (config.filters.filterList.isEmpty || config.filters.matches(row)) {
                 Some(colRange.map(colIndex => row(colIndex).toString).mkString(sep.value))
             } else {
                 None

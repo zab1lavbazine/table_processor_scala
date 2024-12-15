@@ -1,7 +1,7 @@
 package printerTests
 
 import config.Config
-import filters.{EmptyFilter, ValueFilter}
+import filters.{EmptyFilter, FilterChain, ValueFilter}
 import mock.{MockCell, MockTable}
 import models.supportModels.CSVSeparator
 import org.scalatest.funsuite.AnyFunSuite
@@ -58,7 +58,7 @@ class CSVPrinterTest extends AnyFunSuite {
     val config = Config(
       header = true,
       range = None,
-      filters = List(row => row.head.toString == "Include")
+      filters = FilterChain( List(row => row.head.toString == "Include"))
     )
     val table = MockTable(Seq(
       Seq(MockCell("Include"), MockCell("B1")),
@@ -81,11 +81,11 @@ class CSVPrinterTest extends AnyFunSuite {
     // Configuring filters
     val config = Config(
       header = true,
-      filters = List(
+      filters = FilterChain(List(
         ValueFilter(columnIndex = 1, operator = "==", value = 12.0), // Column 1 must be 12
         EmptyFilter(colIndex = 2, isEmpty = true),                 // Column 2 must be empty
         EmptyFilter(colIndex = 3, isEmpty = false)                // Column 3 must not be empty
-      )
+      ))
     )
 
     // Initializing the CSVPrinter

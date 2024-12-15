@@ -1,13 +1,13 @@
 package config
 
 import config.OutputFormat.OutputFormat
-import filters.Filter
+import filters.{Filter, FilterChain}
 
 
 case class Config(
                  inputFile: Option[String] = None,
                  inSeparator: String = ",",
-                 filters: List[Filter] = List(),
+                 filters: FilterChain = FilterChain(List()),
                  outputFormat: OutputFormat = OutputFormat.CSV,
                  outputSeparator: String = ",",
                  header: Boolean = false,
@@ -16,7 +16,7 @@ case class Config(
                  outputFile: Option[String] = None,
                  ){
     override def toString: String = {
-      val filtersString = if (filters.isEmpty) "None" else filters.mkString(", ")
+      val filtersString = if (filters.filterList.isEmpty) "None" else filters.filterList.mkString(", ")
       val rangeString = range.map { case (start, end) => s"Start: $start, End: $end" }.getOrElse("None")
 
       s"""
