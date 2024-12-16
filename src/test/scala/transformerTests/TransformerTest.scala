@@ -125,9 +125,9 @@ class TransformerTest extends AnyFunSuite {
 
   test("execute should throw an exception for malformed input") {
     val input = null
-    val exception = intercept[NullPointerException] {
+    val exception = intercept[IllegalArgumentException] {
       transformer.execute(input)
     }
-    assert(exception.getMessage.contains("null"))
+    assert(exception.getMessage.contains("Table cannot be null"))
   }
 }

@@ -14,6 +14,7 @@ import scala.io.{BufferedSource, Source}
 class DefaultTableTransformer extends BTableTransformer[Cell] {
 
   override def execute(input: List[List[String]]): Table[Cell] = {
+    if (input == null) throw new IllegalArgumentException("Table cannot be null")
     parseTable(input)
   }
 
