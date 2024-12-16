@@ -24,7 +24,7 @@ class DefaultOutputHandlerTest extends AnyFunSuite {
   test("DefaultOutputHandler should write content to a file") {
     // Setup
     val config = Config(outputFile = Some(testFilePath))
-    val handler = new DefaultOutputHandler(config)
+    val handler = new DefaultOutputHandler(config.outputFile.get)
 
     val inputContent = "Hello, this is a test!"
 
@@ -39,25 +39,11 @@ class DefaultOutputHandlerTest extends AnyFunSuite {
     deleteTestFile()
   }
 
-  test("DefaultOutputHandler should handle missing output file gracefully") {
-    // Setup
-    val config = Config(outputFile = None)
-    val handler = new DefaultOutputHandler(config)
-
-    val inputContent = "Hello, this is a test!"
-
-    // Execute and Verify
-    val thrown = intercept[NoSuchElementException] {
-      handler.execute(inputContent)
-    }
-    assert(thrown.getMessage == "None.get")
-  }
-
   test("DefaultOutputHandler should handle file write errors gracefully") {
     // Setup
     val invalidPath = "/invalid/path/test_output.txt"
     val config = Config(outputFile = Some(invalidPath))
-    val handler = new DefaultOutputHandler(config)
+    val handler = new DefaultOutputHandler(config.outputFile.get)
 
     val inputContent = "This will fail to write."
 
