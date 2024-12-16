@@ -15,8 +15,6 @@ abstract class BServiceChain[Input, Output](
   }
 
   private def executeChain(initialInput: Input): Output = {
-    println("Executing chain")
-    println(s"${initialInput.toString}")
     services.foldLeft(initialInput.asInstanceOf[Any]) { (input, service) =>
       try {
         val result = service.asInstanceOf[Service[Any, Any]].execute(input)
