@@ -2,23 +2,22 @@ package serviceBuilder
 
 import config.Config
 import facade.builder.TableProcessorBuilder
-import loader.Loader
 import loader.builder.LoaderBuilder
 import outputHandler.builder.OutputBuilder
 import printer.builder.PrinterBuilder
-import reader.builder.ReaderBuilder
+import reader.builder.TransformerBuilder
 import serviceBuilder.chain.{DefaultSequenceChain, EmptyServiceChain, ServiceChain}
 import stdout.builder.StdoutBuilder
 
 class DefaultServiceBuilder[
   I <: LoaderBuilder[_],
-  R <: ReaderBuilder[_],
+  R <: TransformerBuilder[_],
   P <: PrinterBuilder[_],
   T <: TableProcessorBuilder[_],
   S <: StdoutBuilder[_],
   O <: OutputBuilder[_, _]
 ](                           loaderBuilder: I,
-                             readerBuilder: R,
+                             transformerBuilder: R,
                              printerBuilder: P,
                              tableProcessorBuilder: T,
                              stdoutBuilder: S,
@@ -33,7 +32,7 @@ class DefaultServiceBuilder[
     loaderBuilder.create(locConfig).foreach(services += _)
 
     // Add the reader service
-    readerBuilder.create(locConfig).foreach(services += _)
+    transformerBuilder.create(locConfig).foreach(services += _)
 
     // Add the table processor service
     tableProcessorBuilder.create(locConfig).foreach(services += _)

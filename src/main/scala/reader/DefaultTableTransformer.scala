@@ -11,7 +11,7 @@ import scala.io.{BufferedSource, Source}
 
 
 
-class CSVReader extends BReader[Cell] {
+class DefaultTableTransformer extends BTableTransformer[Cell] {
 
   override def execute(input: List[List[String]]): Table[Cell] = {
     parseTable(input)

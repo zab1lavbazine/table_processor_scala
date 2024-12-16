@@ -5,7 +5,7 @@ import outputHandler.builder.DefaultOutputBuilder
 import paramHandlers.BParameterHandlerChain
 import paramHandlers.handlers.{FilterHandler, HeaderHandler, InputFileHandler, InputSeparatorHandler, OutputFileHandler, OutputFormatHandler, OutputSeparatorHandler, RangeHandler, StdoutHandler}
 import printer.builder.DefaultPrinterBuilder
-import reader.builder.DefaultReaderBuilder
+import reader.builder.DefaultTransformerBuilder
 import serviceBuilder.DefaultServiceBuilder
 import stdout.builder.DefaultStdoutBuilder
 
@@ -33,7 +33,7 @@ object Main extends App {
 //        println(config.toString)
 
     val loaderBuilder = new DefaultLoaderBuilder
-    val readerBuilder = new DefaultReaderBuilder
+    val readerBuilder = new DefaultTransformerBuilder
     val printerBuilder = new DefaultPrinterBuilder
     val tableProcessorBuilder = new DefaultTableProcessorBuilder
     val stdoutBuilder = new DefaultStdoutBuilder

@@ -2,7 +2,7 @@ package reader.builder
 
 import config.Config
 
-abstract class BReaderBuilder[T] extends ReaderBuilder[T] {
+abstract class BTransformerBuilder[T] extends TransformerBuilder[T] {
 
 
   override def validateConfig(config: Config): Unit = {

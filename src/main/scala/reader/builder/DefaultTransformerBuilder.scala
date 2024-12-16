@@ -2,24 +2,23 @@ package reader.builder
 
 import config.Config
 import models.cell.Cell
-import models.supportModels.CSVSeparator
-import reader.{CSVReader, Reader}
+import reader.{ DefaultTableTransformer, TableTransformer}
 import serviceBuilder.Service
 
 
 
-class DefaultReaderBuilder extends BReaderBuilder [Cell] {
+class DefaultTransformerBuilder extends BTransformerBuilder [Cell] {
 
   override def create[I, O](config: Config): Option[Service[_,_]] = {
     Some(build(config)) // build reader service for the service chain
   }
 
-  override def build(config: Config): Reader[Cell] = {
+  override def build(config: Config): TableTransformer[Cell] = {
     validateConfig(config)
 
     config.inputFile match {
       case Some(fileName) if fileName.endsWith(".csv") =>
-        new CSVReader
+        new DefaultTableTransformer
       case Some(fileName) =>
         throw new IllegalArgumentException(s"Unsupported file type: $fileName")
 
