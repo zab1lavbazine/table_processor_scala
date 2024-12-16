@@ -1,3 +1,5 @@
 package models.supportModels
 
-trait Separator
+trait Separator {
+  def getSeparator: String
+}

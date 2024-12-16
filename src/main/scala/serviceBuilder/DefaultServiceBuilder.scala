@@ -1,20 +1,23 @@
 package serviceBuilder
 
 import config.Config
-import facade.builder. TableProcessorBuilder
+import facade.builder.TableProcessorBuilder
+import loader.Loader
+import loader.builder.LoaderBuilder
 import outputHandler.builder.OutputBuilder
-import printer.builder. PrinterBuilder
-import reader.builder. ReaderBuilder
+import printer.builder.PrinterBuilder
+import reader.builder.ReaderBuilder
 import serviceBuilder.chain.{DefaultSequenceChain, EmptyServiceChain, ServiceChain}
-import stdout.builder. StdoutBuilder
+import stdout.builder.StdoutBuilder
 
 class DefaultServiceBuilder[
+  I <: LoaderBuilder[_],
   R <: ReaderBuilder[_],
   P <: PrinterBuilder[_],
   T <: TableProcessorBuilder[_],
   S <: StdoutBuilder[_],
   O <: OutputBuilder[_, _]
-](
+](                           loaderBuilder: I,
                              readerBuilder: R,
                              printerBuilder: P,
                              tableProcessorBuilder: T,
@@ -25,6 +28,9 @@ class DefaultServiceBuilder[
     if (config.isEmpty) return new EmptyServiceChain
     val services = List.newBuilder[Service[_, _]]
     val locConfig = config.get
+
+
+    loaderBuilder.create(locConfig).foreach(services += _)
 
     // Add the reader service
     readerBuilder.create(locConfig).foreach(services += _)

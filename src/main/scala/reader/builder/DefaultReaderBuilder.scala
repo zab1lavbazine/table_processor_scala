@@ -19,8 +19,7 @@ class DefaultReaderBuilder extends BReaderBuilder [Cell] {
 
     config.inputFile match {
       case Some(fileName) if fileName.endsWith(".csv") =>
-        val separator = CSVSeparator(config.inSeparator)
-        new CSVReader(separator)
+        new CSVReader
       case Some(fileName) =>
         throw new IllegalArgumentException(s"Unsupported file type: $fileName")
 

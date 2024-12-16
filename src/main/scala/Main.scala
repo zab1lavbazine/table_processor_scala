@@ -1,5 +1,6 @@
 import config.{BConfigBuilder, Config}
 import facade.builder.DefaultTableProcessorBuilder
+import loader.builder.DefaultLoaderBuilder
 import outputHandler.builder.DefaultOutputBuilder
 import paramHandlers.BParameterHandlerChain
 import paramHandlers.handlers.{FilterHandler, HeaderHandler, InputFileHandler, InputSeparatorHandler, OutputFileHandler, OutputFormatHandler, OutputSeparatorHandler, RangeHandler, StdoutHandler}
@@ -31,12 +32,14 @@ object Main extends App {
     //print config
 //        println(config.toString)
 
+    val loaderBuilder = new DefaultLoaderBuilder
     val readerBuilder = new DefaultReaderBuilder
     val printerBuilder = new DefaultPrinterBuilder
     val tableProcessorBuilder = new DefaultTableProcessorBuilder
     val stdoutBuilder = new DefaultStdoutBuilder
     val outputBuilder = new DefaultOutputBuilder
     val defaultBuilder = new DefaultServiceBuilder(
+      loaderBuilder,
       readerBuilder,
       printerBuilder,
       tableProcessorBuilder,

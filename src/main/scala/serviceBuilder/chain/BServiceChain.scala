@@ -10,11 +10,13 @@ abstract class BServiceChain[Input, Output](
 
   override def execute(): Unit = {
     if (config.isDefined) {
-      executeChain(config.get.asInstanceOf[Input])
+      executeChain(config.get.inputFile.asInstanceOf[Input])
     }
   }
 
   private def executeChain(initialInput: Input): Output = {
+    println("Executing chain")
+    println(s"${initialInput.toString}")
     services.foldLeft(initialInput.asInstanceOf[Any]) { (input, service) =>
       try {
         val result = service.asInstanceOf[Service[Any, Any]].execute(input)

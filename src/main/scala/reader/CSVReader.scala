@@ -11,39 +11,22 @@ import scala.io.{BufferedSource, Source}
 
 
 
-class CSVReader(separator: CSVSeparator) extends BReader[Cell] {
+class CSVReader extends BReader[Cell] {
 
-  override def execute(config: Config): Table[Cell] = {
-    // Read and parse rows
-
-    config.inputFile.getOrElse {
-      throw new IllegalArgumentException("Input file path is not specified in the configuration.")
-    }
-    parseTable(config)
+  override def execute(input: List[List[String]]): Table[Cell] = {
+    parseTable(input)
   }
 
-  private def parseTable(config: Config): Table[Cell] = {
-    val filePath = config.inputFile.get
+  private def parseTable(input: List[List[String]]): Table[Cell] = {
 
-    var input: BufferedSource = null
-    try {
-     input = Source.fromFile(filePath)
-    } catch {
-      case _: FileNotFoundException => throw new FileNotFoundException("No such file or directory")
-    }
-
-    val parsedRows = input.getLines().filter(_.trim.nonEmpty).map { line =>
-      line.split(separator.value).map(_.trim).toList
-    }.toList
-
-    val numRows = parsedRows.length
-    val numCols = if (parsedRows.nonEmpty) parsedRows.head.length else 0
+    val numRows = input.length
+    val numCols = if (input.nonEmpty) input.head.length else 0
 
     // Initialize the table
     val table = new Table[Cell](numRows, numCols)
     val rawTable = table.getTable
 
-    parsedRows.zipWithIndex.foreach { case (row, rowIndex) =>
+    input.zipWithIndex.foreach { case (row, rowIndex) =>
       row.zipWithIndex.foreach { case (content, colIndex) =>
         val cellEntity = parseCellEntity(content)
         val id = generateCellId(rowIndex, colIndex)
