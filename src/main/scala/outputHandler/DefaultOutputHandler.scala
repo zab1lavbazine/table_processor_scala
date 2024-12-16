@@ -4,12 +4,13 @@ import config.Config
 
 import java.io.{File, FileWriter}
 
-class DefaultOutputHandler(config: Config) extends BOutputHandler[String, String] {
+class DefaultOutputHandler(outputFile: String) extends BOutputHandler[String, String] {
 
   override def execute(input: String): String = write(input)
 
   override def write(content: String): String = {
-    val outputFileName = config.outputFile.get
+    println(s"Output file: ${outputFile}")
+    val outputFileName = outputFile
     try {
       val fileWriter = new FileWriter(new File(outputFileName))
       fileWriter.write(content)

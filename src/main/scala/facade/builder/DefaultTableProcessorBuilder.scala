@@ -17,11 +17,11 @@ class DefaultTableProcessorBuilder extends BTableProcessorBuilder [Table[Cell]]{
 
   override def create[I, O](config: Config): Option[Service[_, _]] = {
     validateConfig(config)
-    Some(build(config))
+    Some(build())
   }
 
 
-  override def build(config: Config): TableProcessor[Table[Cell]] = {
+  override def build(): TableProcessor[Table[Cell]] = {
     val tableService = new TableServiceImpl(new PositionServiceImpl, new Table[Cell]())
     val tableGraphService = new TableGraphServiceImpl(new TableGraph)
     val evaluatorService = new EvaluatorServiceImpl[Cell](new CellServiceImpl(), tableService)

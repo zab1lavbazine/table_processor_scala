@@ -7,7 +7,7 @@ import serviceBuilder.Service
 class DefaultOutputBuilder extends BOutputBuilder[String, String] {
 
   override def build(config: Config): OutputHandler[String, String] = {
-    new DefaultOutputHandler(config)
+    new DefaultOutputHandler(config.outputFile.get)
   }
 
   override def create[I, O](config: Config): Option[Service[_, _]] = {

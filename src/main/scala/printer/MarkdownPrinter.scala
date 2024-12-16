@@ -4,9 +4,7 @@ import config.Config
 import models.cell.Cell
 import models.table.Table
 
-class MarkdownPrinter(
-                     config: Config
-                     ) extends BasePrinter[Cell] {
+class MarkdownPrinter(config: Config) extends BasePrinter[Cell] {
 
   override protected def buildHeader(table: Table[Cell]): Option[String] = {
     if (config.header && !table.isEmpty) {
@@ -42,15 +40,19 @@ class MarkdownPrinter(
         startCol to endCol
     }.getOrElse(0 until table.getColumnCount)
 
-    // Build the Markdown body based on the range
-    val rows = rowRange.map { rowIndex =>
-      val cells = colRange.map(colIndex => table.getTable(rowIndex)(colIndex).toString).mkString(" | ")
-      s"| $cells |"
+    // Build the Markdown body with filtering
+    val rows = rowRange.flatMap { rowIndex =>
+      val row = table.getTable(rowIndex)
+      if (config.filters.filterList.isEmpty || config.filters.matches(row)) {
+        // Include the row if no filters or if the row matches the filters
+        Some(colRange.map(colIndex => row(colIndex).toString).mkString(" | "))
+      } else {
+        None
+      }
     }
 
-    if (rows.nonEmpty) Some(rows.mkString("\n")) else None
+    if (rows.nonEmpty) Some(rows.map(row => s"| $row |").mkString("\n")) else None
   }
 
-
-    override def execute(input: Table[Cell]): String = print(input)
+  override def execute(input: Table[Cell]): String = print(input)
 }
