@@ -1,8 +1,8 @@
-package reader.builder
+package transformer.builder
 
 import config.Config
 import models.cell.Cell
-import reader.{ DefaultTableTransformer, TableTransformer}
+import transformer.{ DefaultTableTransformer, TableTransformer}
 import serviceBuilder.Service
 
 

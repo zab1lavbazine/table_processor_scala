@@ -27,6 +27,7 @@ class FormulaParserServiceImpl extends FormulaParserService {
 
   // Build the parse tree for a formula
   def buildParseTree(formula: String): PNode = {
+    if (formula.isEmpty){ throw new IllegalArgumentException("Empty formula")}
     val cleanedFormula = removeSpaces(formula)
     val (node, _) = parseExpression(cleanedFormula, 0, cleanedFormula.length)
     node
@@ -34,6 +35,9 @@ class FormulaParserServiceImpl extends FormulaParserService {
 
   // Parse an expression: handles + and -
   private def parseExpression(formula: String, index: Int, length: Int): (PNode, Int) = {
+    if (index >= length) {
+      throw new IllegalArgumentException("Incomplete formula: missing expression")
+    }
     var i = index
     var (left, newIndex) = parseTerm(formula, i, length)
     i = newIndex
@@ -51,6 +55,9 @@ class FormulaParserServiceImpl extends FormulaParserService {
 
   // Parse a term: handles * and /
   private def parseTerm(formula: String, index: Int, length: Int): (PNode, Int) = {
+    if (index >= length) {
+      throw new IllegalArgumentException("Incomplete formula: missing term")
+    }
     var i = index
     var (left, newIndex) = parseFactor(formula, i, length)
     i = newIndex
@@ -68,6 +75,9 @@ class FormulaParserServiceImpl extends FormulaParserService {
 
   // Parse a factor: handles numbers, strings, and parentheses
   private def parseFactor(formula: String, index: Int, length: Int): (PNode, Int) = {
+    if (index >= length) {
+      throw new IllegalArgumentException("Incomplete formula: missing factor")
+    }
     var i = index
     val ch = formula(i)
 

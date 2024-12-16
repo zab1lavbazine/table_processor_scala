@@ -5,7 +5,7 @@ import facade.builder.TableProcessorBuilder
 import loader.builder.LoaderBuilder
 import outputHandler.builder.OutputBuilder
 import printer.builder.PrinterBuilder
-import reader.builder.TransformerBuilder
+import transformer.builder.TransformerBuilder
 import serviceBuilder.chain.{DefaultSequenceChain, EmptyServiceChain, ServiceChain}
 import stdout.builder.StdoutBuilder
 

@@ -5,7 +5,7 @@ import outputHandler.builder.DefaultOutputBuilder
 import paramHandlers.BParameterHandlerChain
 import paramHandlers.handlers.{FilterHandler, HeaderHandler, InputFileHandler, InputSeparatorHandler, OutputFileHandler, OutputFormatHandler, OutputSeparatorHandler, RangeHandler, StdoutHandler}
 import printer.builder.DefaultPrinterBuilder
-import reader.builder.DefaultTransformerBuilder
+import transformer.builder.DefaultTransformerBuilder
 import serviceBuilder.DefaultServiceBuilder
 import stdout.builder.DefaultStdoutBuilder
 

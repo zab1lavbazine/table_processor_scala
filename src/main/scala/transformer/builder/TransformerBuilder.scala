@@ -1,7 +1,7 @@
-package reader.builder
+package transformer.builder
 
 import config.Config
-import reader.TableTransformer
+import transformer.TableTransformer
 import serviceBuilder.Builder
 
 trait TransformerBuilder[T] extends Builder {

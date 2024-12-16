@@ -1,11 +1,10 @@
-package printerTests
+package printerTests.builder
 
-import config.{Config, OutputFormat}
 import config.OutputFormat.OutputFormat
-import models.supportModels.CSVSeparator
+import config.{Config, OutputFormat}
 import org.scalatest.funsuite.AnyFunSuite
-import printer.{CSVPrinter, MarkdownPrinter}
 import printer.builder.DefaultPrinterBuilder
+import printer.{CSVPrinter, MarkdownPrinter}
 
 class DefaultPrinterBuilderTest extends AnyFunSuite {
   // Helper method to create a Config object

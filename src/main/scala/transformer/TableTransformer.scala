@@ -1,4 +1,4 @@
-package reader
+package transformer
 
 import config.Config
 import models.table.Table
