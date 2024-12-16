@@ -1,0 +1,3 @@
+package serviceBuilder
+
+abstract class BServiceBuilder extends ServiceBuilder
