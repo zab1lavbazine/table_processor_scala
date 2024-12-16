@@ -1,7 +1,7 @@
 package paramHandler
 
 import config.{Config, OutputFormat}
-import filters.{EmptyFilter, ValueFilter}
+import filters.{EmptyFilter, OperatorError, ValueFilter}
 import org.scalatest.funsuite.AnyFunSuite
 import paramHandlers.BParameterHandlerChain
 import paramHandlers.handlers.{FilterHandler, HeaderHandler, InputFileHandler, InputSeparatorHandler, OutputFileHandler, OutputFormatHandler, OutputSeparatorHandler, RangeHandler, StdoutHandler}
@@ -244,6 +244,86 @@ class ParamHandlerChainTest extends AnyFunSuite {
     assert(updatedConfig.filters.filterList.size == 2)
     assert(updatedConfig.filters.filterList.head.isInstanceOf[EmptyFilter])
     assert(remainingArgs.isEmpty)
+  }
+
+
+  test("OutputFileHandler handles invalid file argument gracefully") {
+    val handler = new OutputFileHandler()
+    val args = List("--output-file") // Missing value
+    val config = Config()
+
+    val (updatedConfig, remainingArgs) = handler.handle(args, config)
+
+    assert(updatedConfig.outputFile.isEmpty) // No file should be set
+    assert(remainingArgs == args) // Arguments remain unchanged
+  }
+
+  test("OutputFormatHandler throws exception for unsupported format 2") {
+    val handler = new OutputFormatHandler()
+    val args = List("--output-format", "unknown") // Unsupported format
+    val config = Config()
+
+    val exception = intercept[IllegalArgumentException] {
+      handler.handle(args, config)
+    }
+
+    assert(exception.getMessage.contains("Unsupported output format"))
+  }
+
+  test("RangeHandler throws exception for invalid range format") {
+    val handler = new RangeHandler()
+    val args = List("--range", "InvalidRange") // Missing second range value
+    val config = Config()
+
+    val (updatedConfig, remainingArgs) = handler.handle(args, config)
+
+    assert(updatedConfig.range.isEmpty) // Range remains empty
+    assert(remainingArgs == args) // Arguments remain unchanged
+  }
+
+  test("FilterHandler throws exception for invalid filter syntax") {
+    val handler = new FilterHandler()
+    val args = List("--filter", "A", "INVALID_OPERATOR", "10") // Invalid operator
+    val config = Config()
+
+    val exception = intercept[OperatorError] {
+      handler.handle(args, config)
+    }
+
+    assert(exception.getMessage.contains("Unsupported filtering operator: INVALID_OPERATOR"))
+  }
+
+  test("FilterHandler ignores invalid filter value") {
+    val handler = new FilterHandler()
+    val args = List("--filter", "A", ">", "not-a-number") // Invalid value for numeric filter
+    val config = Config()
+
+    val (updatedConfig, remainingArgs) = handler.handle(args, config)
+
+    assert(updatedConfig.filters.filterList.isEmpty) // No filter added
+    assert(remainingArgs == args) // Arguments remain unchanged
+  }
+
+  test("StdoutHandler handles additional arguments gracefully") {
+    val handler = new StdoutHandler()
+    val args = List("--stdout", "extra-argument") // Unexpected argument
+    val config = Config()
+
+    val (updatedConfig, remainingArgs) = handler.handle(args, config)
+
+    assert(updatedConfig.stdout) // Stdout should still be enabled
+    assert(remainingArgs == List("extra-argument")) // Extra argument remains unprocessed
+  }
+
+  test("HeaderHandler ignores invalid syntax") {
+    val handler = new HeaderHandler()
+    val args = List("--header-invalid") // Invalid argument
+    val config = Config()
+
+    val (updatedConfig, remainingArgs) = handler.handle(args, config)
+
+    assert(!updatedConfig.header) // Header should not be enabled
+    assert(remainingArgs == args) // Arguments remain unchanged
   }
 
 

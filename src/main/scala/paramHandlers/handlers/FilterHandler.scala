@@ -1,7 +1,7 @@
 package paramHandlers.handlers
 
 import config.Config
-import filters.{EmptyFilter, Filter, FilterChain, ValueFilter}
+import filters.{EmptyFilter, Filter, FilterChain, Operator, ValueFilter}
 
 import scala.annotation.tailrec
 
@@ -17,7 +17,7 @@ class FilterHandler extends BParameterHandler [List[Filter]](
   override protected def convertValue(value: String): List[Filter] = List.empty
 
   override def handle(inputArgs: List[String], config: Config): (Config, List[String]) = {
-    val (filters: List[Filter], remainingArgs: List[String]) = getFilters(inputArgs, config)
+    val (filters: List[Filter], remainingArgs: List[String]) = getFilters(inputArgs)
 
     // Merge new filters with existing filters in Config
     val updatedFilters = config.filters.filterList ++ filters
@@ -26,7 +26,7 @@ class FilterHandler extends BParameterHandler [List[Filter]](
     (config.copy(filters = updatedFilterChain), remainingArgs)
   }
 
-  private def getFilters(args: List[String], config: Config): (List[Filter], List[String]) = {
+  private def getFilters(args: List[String]): (List[Filter], List[String]) = {
     // Recursive helper function to process arguments and accumulate filters
     @tailrec
     def processArgs(
@@ -38,7 +38,8 @@ class FilterHandler extends BParameterHandler [List[Filter]](
           val updatedFilters = try {
             val numericValue = value.toDouble // Parse value as Double
             val columnIndex = getColumnIndex(column)
-            filters :+ ValueFilter(columnIndex, operator, numericValue)
+            operatorCheck(operator)
+            filters :+ ValueFilter(columnIndex, Operator.fromString(operator), numericValue)
           } catch {
             case _: NumberFormatException =>
               println(s"Error: Invalid value '$value' for --filter. Expected a numeric value.")
@@ -66,6 +67,11 @@ class FilterHandler extends BParameterHandler [List[Filter]](
 
 
     (filters, remainingArgs)
+  }
+
+  private def operatorCheck(operator: String): Unit = {
+    // if operator is not supported, it will throw error
+    Operator.fromString(operator)
   }
 
 }

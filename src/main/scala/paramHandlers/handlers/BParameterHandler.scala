@@ -2,6 +2,7 @@ package paramHandlers.handlers
 
 import config.Config
 import config.visitor.ConfigVisitor
+import filters.FilterError
 
 abstract class BParameterHandler[T](val optionName: String, val description: String) extends ParameterHandler {
 
@@ -34,7 +35,7 @@ abstract class BParameterHandler[T](val optionName: String, val description: Str
       // Convert the column letters to a numeric index (e.g., A -> 0, B -> 1, ..., Z -> 25, AA -> 26, etc.)
       column.toUpperCase.foldLeft(0)((index, char) => index * 26 + (char - 'A' + 1)) - 1
     } else {
-      throw new IllegalArgumentException(s"Invalid column name: $column. Expected a valid column letter.")
+      throw new FilterError(s"Invalid column name: $column. Expected a valid column letter.")
     }
   }
 }

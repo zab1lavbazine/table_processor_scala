@@ -1,7 +1,7 @@
 package printerTests
 
 import config.Config
-import filters.{EmptyFilter, FilterChain, ValueFilter}
+import filters.{EmptyFilter, FilterChain, Operator, ValueFilter}
 import mock.{MockCell, MockTable}
 import models.supportModels.CSVSeparator
 import org.scalatest.funsuite.AnyFunSuite
@@ -82,7 +82,7 @@ class CSVPrinterTest extends AnyFunSuite {
     val config = Config(
       header = true,
       filters = FilterChain(List(
-        ValueFilter(columnIndex = 1, operator = "==", value = 12.0), // Column 1 must be 12
+        ValueFilter(columnIndex = 1, operator = Operator.fromString("=="), value = 12.0), // Column 1 must be 12
         EmptyFilter(colIndex = 2, isEmpty = true),                 // Column 2 must be empty
         EmptyFilter(colIndex = 3, isEmpty = false)                // Column 3 must not be empty
       ))
