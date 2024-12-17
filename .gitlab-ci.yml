@@ -3,20 +3,16 @@ stages:
   - test
   - coverage
 
-
 build-project:
   stage: build
   image: hseeberger/scala-sbt:11.0.6_1.3.9_2.12.10
-  script: 
+  script:
     - sbt clean compile
   artifacts:
     paths:
       - target/scala-*
 
-
     expire_in: 1 hour
-
-
 
 test-project:
   stage: test
@@ -28,10 +24,8 @@ test-project:
   artifacts:
     paths:
       - target/scala-*
-    
+
     expire_in: 1 hour
-
-
 
 coverage-report:
   stage: coverage
@@ -40,7 +34,7 @@ coverage-report:
     - main
   dependencies:
     - test-project
-  script: 
+  script:
     - sbt coverageReport
     - sbt coverageAggregate
   artifacts:
