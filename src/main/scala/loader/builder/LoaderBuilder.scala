@@ -4,6 +4,6 @@ import config.Config
 import loader.Loader
 import serviceBuilder.Builder
 
-trait LoaderBuilder[T] extends Builder {
-  def build(config: Config): Loader[T]
+trait LoaderBuilder[I, O] extends Builder {
+  def build(config: Config): Loader[I , O]
 }

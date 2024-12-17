@@ -29,8 +29,6 @@ object Main extends App {
   try {
     val config = builder.parse(args.toList)
 
-    //print config
-//        println(config.toString)
 
     val loaderBuilder = new DefaultLoaderBuilder
     val readerBuilder = new DefaultTransformerBuilder

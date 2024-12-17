@@ -10,7 +10,7 @@ import serviceBuilder.chain.{DefaultSequenceChain, EmptyServiceChain, ServiceCha
 import stdout.builder.StdoutBuilder
 
 class DefaultServiceBuilder[
-  I <: LoaderBuilder[_],
+  I <: LoaderBuilder[_, _],
   R <: TransformerBuilder[_],
   P <: PrinterBuilder[_],
   T <: TableProcessorBuilder[_],

@@ -2,4 +2,4 @@ package loader
 
 import serviceBuilder.Service
 
-trait Loader[I] extends Service [I, List[List[String]]]
+trait Loader[I, O] extends Service [I, O]

@@ -8,6 +8,8 @@ abstract class BServiceChain[Input, Output](
                                              services: List[Service[_, _]]
                                            ) extends ServiceChain {
 
+  def getServices: List[Service[_,_]] = services
+
   override def execute(): Unit = {
     if (config.isDefined) {
       executeChain(config.get.inputFile.asInstanceOf[Input])
@@ -21,7 +23,7 @@ abstract class BServiceChain[Input, Output](
         result
       } catch {
         case e: Exception =>
-          throw new RuntimeException(s"Error executing service: ${service.getClass.getSimpleName}", e)
+          throw new RuntimeException(s"Error executing service: ${service.getClass.getSimpleName} with error: ${e.getMessage}", e)
       }
     }.asInstanceOf[Output]
   }

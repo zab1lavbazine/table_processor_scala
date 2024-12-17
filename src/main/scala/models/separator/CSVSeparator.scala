@@ -1,4 +1,4 @@
-package models.supportModels
+package models.separator
 
 case class CSVSeparator( value: String) extends Separator {
   override def getSeparator: String = value

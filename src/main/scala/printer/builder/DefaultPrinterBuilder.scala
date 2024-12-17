@@ -1,7 +1,7 @@
 package printer.builder
 import config.{Config, OutputFormat}
 import models.cell.Cell
-import models.supportModels.CSVSeparator
+import models.separator.CSVSeparator
 import printer.{CSVPrinter, MarkdownPrinter, Printer}
 import serviceBuilder.Service
 

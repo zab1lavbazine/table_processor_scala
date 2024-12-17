@@ -1,7 +1,8 @@
 package paramHandlers.handlers
 
 import config.Config
-import filters.{EmptyFilter, Filter, FilterChain, Operator, ValueFilter}
+import filters.{EmptyFilter, Filter, FilterChain, ValueFilter}
+import models.operator.Operator
 
 import scala.annotation.tailrec
 

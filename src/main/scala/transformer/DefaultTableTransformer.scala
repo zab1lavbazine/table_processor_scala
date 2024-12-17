@@ -1,13 +1,10 @@
 package transformer
 
-import config.Config
 import models.cell.Cell
 import models.cellEntity.{CellEntity, EmptyEntity, NumberEntity, TextEntity}
-import models.supportModels.CSVSeparator
 import models.table.Table
 
-import java.io.FileNotFoundException
-import scala.io.{BufferedSource, Source}
+
 
 
 
