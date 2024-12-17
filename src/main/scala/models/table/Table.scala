@@ -18,6 +18,8 @@ class Table[T: ClassTag](var rows: Int = 2, var cols: Int = 2) {
     cols = newCols
   }
 
+
+  // ------------------------------- for print only and debug ---------------------------
   override def toString: String = {
     val header = s"Table Dimensions: $rows x $cols\n"
     val content = _table.zipWithIndex.map { case (row, rowIndex) =>

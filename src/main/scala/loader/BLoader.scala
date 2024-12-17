@@ -1,3 +1,3 @@
 package loader
 
-abstract class BLoader extends Loader[Option[String]]
+abstract class BLoader[I, O] extends Loader[I, O]

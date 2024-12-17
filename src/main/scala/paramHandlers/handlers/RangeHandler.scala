@@ -8,8 +8,24 @@ class RangeHandler extends BParameterHandler [(String, String)](
 
   private val rangePattern = "^[A-Z]+[1-9][0-9]*$".r
 
-  private def isValidRange(value: String): Boolean = rangePattern.matches(value)
+  private def isValidRange(value: String): Boolean = {
+    rangePattern.matches(value)
+  }
 
+  private def validateRangeOrder(from: String, to: String): Boolean = {
+    val (fromCol, fromRow) = splitPosition(from)
+    val (toCol, toRow) = splitPosition(to)
+
+    if (fromCol < toCol) true
+    else if (fromCol == toCol) fromRow <= toRow
+    else false
+  }
+
+  private def splitPosition(position: String): (String, Int) = {
+    val column = position.takeWhile(_.isLetter)
+    val row = position.dropWhile(_.isLetter).toInt
+    (column, row)
+  }
 
   override protected def convertValue(value: String): (String, String) = {
     val range = value.split(" ")
@@ -19,10 +35,13 @@ class RangeHandler extends BParameterHandler [(String, String)](
   override def handle(args: List[String], config: Config): (Config, List[String]) = {
     args match {
       case `optionName` :: from :: to :: tail if isValidRange(from) && isValidRange(to) =>
-        (config.copy(range = Some(from, to)), tail)
+        if (validateRangeOrder(from, to)) {
+          (config.copy(range = Some(from, to)), tail)
+        } else {
+          throw new IllegalArgumentException("Invalid range order. Start position '$from' is after end position '$to'.")
+        }
       case `optionName` :: _ =>
-        println(s"Error: Invalid range format. Expected Excel-like format (e.g., A1 to ZZZ999).")
-        (config, args)
+        throw new IllegalArgumentException("Invalid range format. Excepted Excel-like format")
       case _ => (config, args)
     }
   }

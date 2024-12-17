@@ -4,7 +4,7 @@ import models.separator.Separator
 import scala.io.Source
 import scala.util.{Success, Using}
 
-class CSVFileLoader(separator: Separator) extends BLoader {
+class CSVFileLoader(separator: Separator) extends BLoader[Option[String], List[List[String]]] {
 
   override def execute(input: Option[String]): List[List[String]] = {
     val fileName = input.get

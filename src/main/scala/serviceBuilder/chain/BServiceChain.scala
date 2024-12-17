@@ -8,7 +8,7 @@ abstract class BServiceChain[Input, Output](
                                              services: List[Service[_, _]]
                                            ) extends ServiceChain {
 
-  def getServices(): List[Service[_,_]] = services
+  def getServices: List[Service[_,_]] = services
 
   override def execute(): Unit = {
     if (config.isDefined) {

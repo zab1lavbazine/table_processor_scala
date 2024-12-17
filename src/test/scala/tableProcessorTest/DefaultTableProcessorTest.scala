@@ -68,7 +68,7 @@ class DefaultTableProcessorTest extends AnyFunSuite {
     assert(cell.content.isInstanceOf[TextEntity])
     assert(cell.content.getContent == "PlainText")
   }
-  
+
 }
 
 

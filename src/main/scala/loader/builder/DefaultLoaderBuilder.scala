@@ -5,11 +5,11 @@ import loader.{CSVFileLoader, Loader}
 import models.separator.CSVSeparator
 import serviceBuilder.Service
 
-class DefaultLoaderBuilder extends BLoaderBuilder [Option[String]]{
+class DefaultLoaderBuilder extends BLoaderBuilder [Option[String], List[List[String]]]{
 
   override def create[I, O](config: Config): Option[Service[_, _]] = Some(build(config))
 
-  override def build(config: Config): Loader[Option[String]] = {
+  override def build(config: Config): Loader[Option[String], List[List[String]]] = {
     validateConfig(config)
 
     config.inputFile match {
