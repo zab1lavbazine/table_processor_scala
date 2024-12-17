@@ -43,8 +43,8 @@ class DefaultServiceBuilderTest extends AnyFunSuite {
     assert(serviceChain.isInstanceOf[DefaultSequenceChain])
     val defaultSequenceChain = serviceChain.asInstanceOf[DefaultSequenceChain]
 
-    assert(defaultSequenceChain.getServices().nonEmpty)
-    assert(defaultSequenceChain.getServices().map(_.toString) == List(
+    assert(defaultSequenceChain.getServices.nonEmpty)
+    assert(defaultSequenceChain.getServices.map(_.toString) == List(
       "MockService(Loader)",
       "MockService(Transformer)",
       "MockService(TableProcessor)",
@@ -71,7 +71,7 @@ class DefaultServiceBuilderTest extends AnyFunSuite {
     assert(serviceChain.isInstanceOf[DefaultSequenceChain])
     val defaultSequenceChain = serviceChain.asInstanceOf[DefaultSequenceChain]
 
-    assert(defaultSequenceChain.getServices().map(_.toString) == List(
+    assert(defaultSequenceChain.getServices.map(_.toString) == List(
       "MockService(Transformer)",
       "MockService(TableProcessor)",
       "MockService(Printer)",
@@ -89,7 +89,7 @@ class DefaultServiceBuilderTest extends AnyFunSuite {
     val defaultSequenceChain = serviceChain.asInstanceOf[DefaultSequenceChain]
 
     // Only the services that do not depend on inputFile are included
-    assert(defaultSequenceChain.getServices().map(_.toString) == List(
+    assert(defaultSequenceChain.getServices.map(_.toString) == List(
       "MockService(Transformer)",
       "MockService(TableProcessor)",
       "MockService(Printer)",
@@ -124,11 +124,11 @@ class DefaultServiceBuilderTest extends AnyFunSuite {
 
 
 
-class MockLoaderBuilder extends loader.builder.LoaderBuilder[Option[String]] {
+class MockLoaderBuilder extends loader.builder.LoaderBuilder[Option[String], List[List[String]]] {
   override def create[I, O](config: Config): Option[Service[_, _]] =
     if (config.inputFile.isDefined) Some(new MockService("Loader")) else None
 
-  override def build(config: Config): Loader[Option[String]] = ???
+  override def build(config: Config): Loader[Option[String], List[List[String]]] = ???
 
   override def validateConfig(config: Config): Unit = ???
 }

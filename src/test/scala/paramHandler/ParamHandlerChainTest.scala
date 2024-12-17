@@ -191,10 +191,10 @@ class ParamHandlerChainTest extends AnyFunSuite {
     val args = List("--range", "10")
     val config = Config()
 
-    val (updatedConfig, remainingArgs) = handler.handle(args, config)
-
-    assert(updatedConfig.range.isEmpty) // Range remains empty
-    assert(remainingArgs == args)
+    val exception = intercept[IllegalArgumentException] {
+      handler.handle(args, config)
+    }
+    assert(exception.isInstanceOf[IllegalArgumentException])
   }
 
   test("StdoutHandler processes --stdout correctly") {
@@ -276,10 +276,11 @@ class ParamHandlerChainTest extends AnyFunSuite {
     val args = List("--range", "InvalidRange") // Missing second range value
     val config = Config()
 
-    val (updatedConfig, remainingArgs) = handler.handle(args, config)
+    val exception = intercept[IllegalArgumentException] {
+      handler.handle(args, Config())
+    }
 
-    assert(updatedConfig.range.isEmpty) // Range remains empty
-    assert(remainingArgs == args) // Arguments remain unchanged
+    assert(exception.isInstanceOf[IllegalArgumentException])
   }
 
   test("FilterHandler throws exception for invalid filter syntax") {
