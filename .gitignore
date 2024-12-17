@@ -38,3 +38,8 @@ src_managed/
 .settings/
 target/
 
+
+# Other files 
+*.md
+*.csv
+
