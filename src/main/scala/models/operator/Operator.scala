@@ -1,4 +1,4 @@
-package filters
+package models.operator
 
 object Operator extends Enumeration {
   type Operator = Value

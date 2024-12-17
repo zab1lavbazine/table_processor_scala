@@ -1,7 +1,7 @@
 package loaderTest
 
 import loader.CSVFileLoader
-import models.supportModels.{CSVSeparator, Separator}
+import models.separator.{CSVSeparator, Separator}
 import org.scalatest.funsuite.AnyFunSuite
 
 import java.io.{File, PrintWriter}

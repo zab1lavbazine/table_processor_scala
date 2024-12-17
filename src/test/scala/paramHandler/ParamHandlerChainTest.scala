@@ -1,7 +1,8 @@
 package paramHandler
 
 import config.{Config, OutputFormat}
-import filters.{EmptyFilter, OperatorError, ValueFilter}
+import filters.{EmptyFilter, ValueFilter}
+import models.operator.OperatorError
 import org.scalatest.funsuite.AnyFunSuite
 import paramHandlers.BParameterHandlerChain
 import paramHandlers.handlers.{FilterHandler, HeaderHandler, InputFileHandler, InputSeparatorHandler, OutputFileHandler, OutputFormatHandler, OutputSeparatorHandler, RangeHandler, StdoutHandler}

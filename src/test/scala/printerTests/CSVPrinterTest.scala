@@ -1,9 +1,10 @@
 package printerTests
 
 import config.Config
-import filters.{EmptyFilter, FilterChain, Operator, ValueFilter}
+import filters.{EmptyFilter, FilterChain, ValueFilter}
 import mock.{MockCell, MockTable}
-import models.supportModels.CSVSeparator
+import models.operator.Operator
+import models.separator.CSVSeparator
 import org.scalatest.funsuite.AnyFunSuite
 import printer.CSVPrinter
 

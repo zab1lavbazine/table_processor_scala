@@ -3,7 +3,7 @@ package transformer
 import config.Config
 import models.cell.Cell
 import models.cellEntity.{CellEntity, EmptyEntity, NumberEntity, TextEntity}
-import models.supportModels.CSVSeparator
+import models.separator.CSVSeparator
 import models.table.Table
 
 import java.io.FileNotFoundException

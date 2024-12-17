@@ -2,6 +2,7 @@ package filters
 
 import models.cell.Cell
 import models.cellEntity.NumberEntity
+import models.operator.Operator
 
 import scala.collection.mutable.ArrayBuffer
 

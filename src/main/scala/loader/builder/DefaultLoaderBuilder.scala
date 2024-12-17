@@ -2,7 +2,7 @@ package loader.builder
 
 import config.Config
 import loader.{CSVFileLoader, Loader}
-import models.supportModels.CSVSeparator
+import models.separator.CSVSeparator
 import serviceBuilder.Service
 
 class DefaultLoaderBuilder extends BLoaderBuilder [Option[String]]{
@@ -33,12 +33,6 @@ class DefaultLoaderBuilder extends BLoaderBuilder [Option[String]]{
 
     if (separator.length > 1 && separator != "\t") {
       throw new IllegalArgumentException(s"CSV separator must be a single character or tab, but got: '$separator'")
-    }
-
-    // Optionally, restrict allowed separators
-    val allowedSeparators = Set(',', ';', '|')
-    if (!allowedSeparators.contains(separator.head)) {
-      throw new IllegalArgumentException(s"Invalid CSV separator: '$separator'. Allowed separators are: ${allowedSeparators.mkString(", ")}")
     }
   }
 

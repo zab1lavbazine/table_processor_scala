@@ -3,7 +3,7 @@ package printer
 import config.Config
 import filters.FilterChain
 import models.cell.Cell
-import models.supportModels.CSVSeparator
+import models.separator.CSVSeparator
 import models.table.Table
 
 class CSVPrinter(sep : CSVSeparator, config: Config ) extends BasePrinter[Cell] {

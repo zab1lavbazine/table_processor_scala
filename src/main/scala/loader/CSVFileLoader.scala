@@ -1,7 +1,6 @@
 package loader
 
-import models.supportModels.Separator
-
+import models.separator.Separator
 import scala.io.Source
 import scala.util.{Success, Using}
 
